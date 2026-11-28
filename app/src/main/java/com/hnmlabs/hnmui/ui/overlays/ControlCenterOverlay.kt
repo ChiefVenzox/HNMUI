@@ -766,8 +766,8 @@ private fun VerticalGlassSlider(
     fraction: Float,
     icon: ImageVector,
     onFractionChange: (Float) -> Unit,
-    onIconClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onIconClick: (() -> Unit)? = null
 ) {
     val colors = HnmTheme.colors
     var heightPx by remember { mutableFloatStateOf(1f) }

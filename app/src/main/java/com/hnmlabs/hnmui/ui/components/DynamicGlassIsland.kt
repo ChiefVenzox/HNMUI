@@ -118,8 +118,8 @@ fun DynamicGlassIsland(
     themeMode: HnmThemeMode,
     onOpenControlCenter: () -> Unit,
     onOpenNotificationCenter: () -> Unit,
-    onToggleThemeMode: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onToggleThemeMode: (() -> Unit)? = null
 ) {
     val colors = HnmTheme.colors
     val haptics = LocalHapticFeedback.current

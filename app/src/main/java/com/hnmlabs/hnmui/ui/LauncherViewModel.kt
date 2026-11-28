@@ -400,13 +400,23 @@ class LauncherViewModel(
             )
         )
 
-    val useIosStatusBarFlow: Flow<Boolean> = uiState
+    val useIosStatusBarFlow: StateFlow<Boolean> = uiState
         .map { it.customization.useIosStatusBar }
         .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = defaultCustomization.useIosStatusBar
+        )
 
-    val themeModeFlow: Flow<com.hnmlabs.hnmui.model.HnmThemeMode> = uiState
+    val themeModeFlow: StateFlow<com.hnmlabs.hnmui.model.HnmThemeMode> = uiState
         .map { it.customization.themeMode }
         .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = defaultCustomization.themeMode
+        )
 
     fun setThemeMode(mode: com.hnmlabs.hnmui.model.HnmThemeMode) {
         updateCustomization { current ->
@@ -414,9 +424,14 @@ class LauncherViewModel(
         }
     }
 
-    val accentThemeFlow: Flow<com.hnmlabs.hnmui.model.HnmAccentTheme> = uiState
+    val accentThemeFlow: StateFlow<com.hnmlabs.hnmui.model.HnmAccentTheme> = uiState
         .map { it.customization.accentTheme }
         .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = defaultCustomization.accentTheme
+        )
 
     fun setAccentTheme(theme: com.hnmlabs.hnmui.model.HnmAccentTheme) {
         updateCustomization { current ->
@@ -424,9 +439,14 @@ class LauncherViewModel(
         }
     }
 
-    val allowScreenRotationFlow: Flow<Boolean> = uiState
+    val allowScreenRotationFlow: StateFlow<Boolean> = uiState
         .map { it.customization.allowScreenRotation }
         .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = defaultCustomization.allowScreenRotation
+        )
 
     fun setAllowScreenRotation(allow: Boolean) {
         updateCustomization { current ->

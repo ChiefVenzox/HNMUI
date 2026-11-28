@@ -105,8 +105,8 @@ fun TodayViewPage(
     onDeleteQuickNote: (String) -> Unit,
     onPickWidget: () -> Unit,
     onRemoveWidget: (Int) -> Unit,
-    todayDualColumn: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    todayDualColumn: Boolean = false
 ) {
     val colors = HnmTheme.colors
     val context = LocalContext.current

@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -26,6 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import com.hnmlabs.hnmui.core.formfactor.FormFactorPolicy
 import com.hnmlabs.hnmui.core.system.DefaultLauncherHelper
 import com.hnmlabs.hnmui.core.system.HighRefreshRateHelper
+import com.hnmlabs.hnmui.model.LauncherCustomizationSettings
 import com.hnmlabs.hnmui.ui.LauncherScreen
 import com.hnmlabs.hnmui.ui.LauncherViewModel
 import com.hnmlabs.hnmui.ui.theme.HnmLauncherTheme
@@ -121,11 +121,9 @@ class LauncherActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = FormFactorPolicy.preferredScreenOrientation(app.featureFlags)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            window.attributes = window.attributes.apply {
-                layoutInDisplayCutoutMode =
-                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-            }
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
 
         enableEdgeToEdge(
@@ -154,25 +152,17 @@ class LauncherActivity : ComponentActivity() {
         }
 
         setContent {
-            val useIosStatusBar by viewModel.useIosStatusBarFlow.collectAsStateWithLifecycle(
-                initialValue = viewModel.uiState.value.customization.useIosStatusBar
-            )
-            val themeMode by viewModel.themeModeFlow.collectAsStateWithLifecycle(
-                initialValue = viewModel.uiState.value.customization.themeMode
-            )
-            val accentTheme by viewModel.accentThemeFlow.collectAsStateWithLifecycle(
-                initialValue = viewModel.uiState.value.customization.accentTheme
-            )
+            val useIosStatusBar by viewModel.useIosStatusBarFlow.collectAsStateWithLifecycle()
+            val themeMode by viewModel.themeModeFlow.collectAsStateWithLifecycle()
+            val accentTheme by viewModel.accentThemeFlow.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
             val effectiveDark = resolveIsDarkTheme(mode = themeMode, systemDark = systemDark)
 
-            val allowRotation by viewModel.allowScreenRotationFlow.collectAsStateWithLifecycle(
-                initialValue = viewModel.uiState.value.customization.allowScreenRotation
-            )
+            val allowRotation by viewModel.allowScreenRotationFlow.collectAsStateWithLifecycle()
             LaunchedEffect(allowRotation) {
                 requestedOrientation = FormFactorPolicy.preferredScreenOrientation(
                     flags = app.featureFlags,
-                    customization = viewModel.uiState.value.customization.copy(allowScreenRotation = allowRotation)
+                    customization = LauncherCustomizationSettings(allowScreenRotation = allowRotation)
                 )
             }
 
