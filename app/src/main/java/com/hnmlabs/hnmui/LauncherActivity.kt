@@ -57,8 +57,10 @@ class LauncherActivity : ComponentActivity() {
     private var explicitUserRoleTap: Boolean = false
 
     private val rehideTransientStatusBarRunnable = Runnable {
-        if (!isFinishing && !isDestroyed && viewModel.uiState.value.customization.useIosStatusBar) {
-            applySystemStatusBarPolicy(hideForIosBar = true)
+        if (!isFinishing && !isDestroyed && window.decorView.hasWindowFocus() &&
+            viewModel.uiState.value.customization.useIosStatusBar
+        ) {
+            applySystemStatusBarPolicy(hideForIosBar = true, force = true)
         }
     }
 
@@ -133,11 +135,12 @@ class LauncherActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, insets ->
+            view.removeCallbacks(rehideTransientStatusBarRunnable)
             if (viewModel.uiState.value.customization.useIosStatusBar &&
                 insets.isVisible(WindowInsetsCompat.Type.statusBars())
             ) {
-                view.removeCallbacks(rehideTransientStatusBarRunnable)
-                view.postDelayed(rehideTransientStatusBarRunnable, 1_600L)
+                // Geçici sistem çubuğu ikinci kaydırmaya açık kalmasın.
+                view.postDelayed(rehideTransientStatusBarRunnable, 120L)
             }
             ViewCompat.onApplyWindowInsets(view, insets)
         }
@@ -158,6 +161,7 @@ class LauncherActivity : ComponentActivity() {
             val minimal60Hz by viewModel.isMinimal60HzFlow.collectAsStateWithLifecycle()
             val amoledPitchBlack by viewModel.amoledPitchBlackFlow.collectAsStateWithLifecycle()
             val audioPreset by viewModel.audioEnhancerPresetFlow.collectAsStateWithLifecycle()
+            val pullDownPanelOpen by viewModel.pullDownPanelOpenFlow.collectAsStateWithLifecycle(false)
             val systemDark = isSystemInDarkTheme()
             val effectiveDark = resolveIsDarkTheme(mode = themeMode, systemDark = systemDark)
 
@@ -178,6 +182,12 @@ class LauncherActivity : ComponentActivity() {
                     hideForIosBar = useIosStatusBar,
                     isDarkTheme = effectiveDark
                 )
+            }
+
+            LaunchedEffect(useIosStatusBar, pullDownPanelOpen) {
+                if (useIosStatusBar && pullDownPanelOpen && window.decorView.hasWindowFocus()) {
+                    applySystemStatusBarPolicy(hideForIosBar = true, force = true)
+                }
             }
 
             HnmLauncherTheme(
@@ -218,9 +228,19 @@ class LauncherActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        applySystemStatusBarPolicy(hideForIosBar = viewModel.uiState.value.customization.useIosStatusBar)
+        applySystemStatusBarPolicy(
+            hideForIosBar = viewModel.uiState.value.customization.useIosStatusBar,
+            force = true
+        )
         syncDeviceAndPermissionStateAsync()
         app.installedAppsRepository.refreshAppsAsync(force = false)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && !isFinishing && viewModel.uiState.value.customization.useIosStatusBar) {
+            applySystemStatusBarPolicy(hideForIosBar = true, force = true)
+        }
     }
 
     private var lastHiddenStatusBarState: Boolean? = null
@@ -228,10 +248,11 @@ class LauncherActivity : ComponentActivity() {
 
     private fun applySystemStatusBarPolicy(
         hideForIosBar: Boolean,
-        isDarkTheme: Boolean? = null
+        isDarkTheme: Boolean? = null,
+        force: Boolean = false
     ) {
         val wantLightBars = isDarkTheme?.not()
-        if (lastHiddenStatusBarState == hideForIosBar &&
+        if (!force && lastHiddenStatusBarState == hideForIosBar &&
             (wantLightBars == null || lastLightNavState == wantLightBars) &&
             window.decorView.isAttachedToWindow
         ) {

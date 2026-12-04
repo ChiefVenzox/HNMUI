@@ -151,6 +151,10 @@ class LauncherViewModel(
     private val overlayState = MutableStateFlow(LauncherOverlayState())
     private val syncMutex = Mutex()
 
+    val pullDownPanelOpenFlow: Flow<Boolean> = overlayState
+        .map { it.isControlCenterOpen || it.isNotificationCenterOpen }
+        .distinctUntilChanged()
+
     private val _scrollToPrimaryHomeSignal = Channel<Unit>(Channel.CONFLATED)
     val scrollToPrimaryHomeSignal = _scrollToPrimaryHomeSignal.receiveAsFlow()
 

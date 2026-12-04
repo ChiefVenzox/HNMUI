@@ -5,6 +5,13 @@ All notable changes to **HNMUI** are documented in this file.
 
 ---
 
+## [0.3.8] — 2026-12-04 (Status bar gesture mitigation / Durum çubuğu hareketi iyileştirmesi)
+
+- **TR:** Denetim veya Bildirim Merkezi açıkken sistem durum çubuğunun görünür kalmasına neden olan önbellek hatası giderildi. Geçici durum çubuğu açıldığında, uygulama odağı geri geldiğinde ve panel açıldığında gizleme yeniden uygulanır. Android'in ayrılmış sistem hareketleri ve One UI paneli normal bir ana ekran uygulaması tarafından tamamen engellenemez.
+- **EN:** Fixed a cached status-bar state that could leave the system bar visible during HNM panels. Hiding is reapplied when a transient bar appears, app focus returns, and a panel opens. Android's reserved system gestures and the One UI shade cannot be fully blocked by a regular launcher.
+
+---
+
 ## [0.3.7] — 2026-12-04 (Responsive panels and optional Today page / Uyumlu paneller ve isteğe bağlı Özet sayfası)
 
 - **TR:** Denetim ve bildirim panelleri küçük ekran, tablet ve yatay kullanım için düzenlendi. Ana ekran kenarındaki komşu sayfa taşması giderildi; Bugün / Özet sayfası ayarlardan kapatılabilir hale getirildi.
