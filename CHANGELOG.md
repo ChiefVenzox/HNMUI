@@ -5,11 +5,11 @@ All notable changes to **HNMUI** are documented in this file.
 
 ---
 
-## [0.3.7] — 2026-12-04 (Test build / Test sürümü)
+## [0.3.7] — 2026-12-04 (Responsive panels and optional Today page / Uyumlu paneller ve isteğe bağlı Özet sayfası)
 
 - **TR:** Denetim ve bildirim panelleri küçük ekran, tablet ve yatay kullanım için düzenlendi. Ana ekran kenarındaki komşu sayfa taşması giderildi; Bugün / Özet sayfası ayarlardan kapatılabilir hale getirildi.
 - **EN:** Improved Control Center and Notification Center layouts across phones, tablets, and landscape. Fixed adjacent page content appearing at screen edges and added a setting to hide the Today page.
-- Bu test APK’sı önceki `0.3.6` dosyasından farklı bir geliştirme anahtarıyla imzalıdır; doğrudan üzerine kurulamaz. / This test APK uses a different development signing key from `0.3.6` and cannot update it in place.
+- `0.3.7` APK’sı önceki `0.3.6` dosyasından farklı bir anahtarla imzalıdır; doğrudan üzerine kurulamaz. / The `0.3.7` APK uses a different signing key from `0.3.6` and cannot update it in place.
 
 ---
 

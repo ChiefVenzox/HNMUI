@@ -5,28 +5,25 @@
 **iOS Simplicity Meets Android Freedom — Frosted-Glass 120 FPS Home Launcher**  
 **iOS Sadeliği, Android Özgürlüğüyle Buluştu — Buzlu Cam Dokulu 120 FPS Ana Ekran**
 
-[![Current Test](https://img.shields.io/badge/test-v0.3.7-FFB74D?style=for-the-badge)](releases/HNMUI-v0.3.7-test.apk)
-[![Stable Release](https://img.shields.io/badge/stable-v0.3.6-0A84FF?style=for-the-badge)](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk)
+[![Latest Release](https://img.shields.io/badge/release-v0.3.7-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
 [![CI & Secret Audit](https://img.shields.io/github/actions/workflow/status/ChiefVenzox/HNMUI/android-ci.yml?branch=main&style=for-the-badge&label=CI%20%26%20Security)](https://github.com/ChiefVenzox/HNMUI/actions)
 [![Android](https://img.shields.io/badge/Android-9.0%2B%20(API%2028--35)-30D158?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Offline First](https://img.shields.io/badge/Privacy-Zero%20Internet-10B981?style=for-the-badge)](SECURITY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
 
-[**🇬🇧 English**](#english) · [**🇹🇷 Türkçe**](#türkçe) · [**📄 `README.tr.md`**](README.tr.md) · [**📚 Wiki**](docs/wiki/Home.md) · [**🔒 Security**](SECURITY.md) · [**📋 Changelog**](CHANGELOG.md) · [**🤝 Contributing**](CONTRIBUTING.md) · [**⬇️ Current Test APK / Güncel Test APK’sı**](releases/HNMUI-v0.3.7-test.apk)
+[**🇬🇧 English**](#english) · [**🇹🇷 Türkçe**](#türkçe) · [**📄 `README.tr.md`**](README.tr.md) · [**📚 Wiki**](docs/wiki/Home.md) · [**🔒 Security**](SECURITY.md) · [**📋 Changelog**](CHANGELOG.md) · [**🤝 Contributing**](CONTRIBUTING.md) · [**⬇️ Latest APK / Son Güncel APK**](releases/HNMUI-latest.apk)
 
 </div>
 
 ---
 
 > [!TIP]
-> ### 📦 Doğrudan APK İndir / Direct APK Download (test `v0.3.7` / stable `v0.3.6`)
-> - **🧪 Güncel test APK’sı / Current test APK (`v0.3.7`; responsive panels, screen-edge fix, optional Today page):** [**HNMUI-v0.3.7-test.apk İndir / Download**](releases/HNMUI-v0.3.7-test.apk) *(58.0 MiB, 4 Dec 2026)*
-> - **🚀 Kararlı sürüm / Stable release (`v0.3.6`):** [**HNMUI-latest.apk İndir / Download**](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk) *(3.1 MB)*
-> - **🌐 Sürüm Sabit GitHub Raw Bağlantısı (`v0.3.6`):** `https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-v0.3.6.apk` ([**Tıkla & İndir**](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-v0.3.6.apk))
-> - **🔗 Kararlı sürüm / Stable release GitHub Raw link:** `https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk`
-> - **📁 Depo İçi Konum:** [`releases/HNMUI-latest.apk`](releases/HNMUI-latest.apk) · [`releases/HNMUI-v0.3.6.apk`](releases/HNMUI-v0.3.6.apk)
+> ### 📦 Son Güncel APK / Latest APK (`v0.3.7`)
+> - **⬇️ HNMUI 0.3.7:** [**HNMUI-latest.apk İndir / Download**](releases/HNMUI-latest.apk) — responsive panels, screen-edge fix, and optional Today page.
+> - **📌 Sürüm sabit / Versioned:** [**HNMUI-v0.3.7.apk İndir / Download**](releases/HNMUI-v0.3.7.apk)
+> - **📁 Önceki sürüm / Previous release (`v0.3.6`):** [**HNMUI-v0.3.6.apk**](releases/HNMUI-v0.3.6.apk)
 >
-> The test APK uses a different development signing key and cannot update an existing `v0.3.6` installation in place. Uninstalling the old version may erase app data. / Test APK’sı farklı bir geliştirme anahtarıyla imzalıdır; eski sürümü kaldırmak uygulama verilerini silebilir.
+> No release keystore is configured, so the 0.3.7 APK uses the development signing key. Its signature differs from 0.3.6 and cannot update it in place. Uninstalling the old version may erase app data. / Yayın anahtarı yapılandırılmadığından 0.3.7 geliştirme anahtarıyla imzalıdır; eski sürümü kaldırmak uygulama verilerini silebilir.
 
 ---
 
@@ -51,13 +48,12 @@
 - **Minimalist Customization Studio (`4×4` up to `7×7`):** Customize Home Screen grids up to **`7×7`**, expanded Folder grids from `3×3` up to **`7×7`**, folder cover mini-previews (`2×2` / `3×3`), Appearance Mode (`System` / `Light` / `Dark`), icon size, label visibility, glass opacity, and **Dock size (`75%–125%`) & icon capacity (`3–7` icons)**.
 - **Zero-Copy Live System Wallpaper & 3-Plane Navigation:** Today View (`Page 0` with Quick Notes, Optimizer card & Android `AppWidgetHost`), Paged Home Screen (`4×4`–`7×7`), and automatic **App Library (`Page N+1`)**.
 
-### 📦 Download & Installation (test `v0.3.7` / stable `v0.3.6`)
+### 📦 Download & Installation (`v0.3.7`)
 
-Download the current test build or the stable release:
-- **[Current test APK: `HNMUI-v0.3.7-test.apk`](releases/HNMUI-v0.3.7-test.apk)** — includes the latest UI fixes; see the signing note above.
-- **[GitHub Raw Link (Latest Stable): `HNMUI-latest.apk`](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk)**
-- **[Versioned GitHub Raw Link (`v0.3.6`): `HNMUI-v0.3.6.apk`](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-v0.3.6.apk)**
-- **[Direct Repository Download: `releases/HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
+Download the latest 0.3.7 APK directly:
+- **[Latest APK: `HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
+- **[Versioned APK (`v0.3.7`): `HNMUI-v0.3.7.apk`](releases/HNMUI-v0.3.7.apk)**
+- **[Previous release (`v0.3.6`): `HNMUI-v0.3.6.apk`](releases/HNMUI-v0.3.6.apk)**
 - After installing, tap **"Set as Default" / "Ayarla"** at the top of the Home Screen and select **HNMUI** as your Default Home App.
 
 ### 🏗️ Architecture & Build Variants
@@ -118,13 +114,12 @@ Requires **JDK 17+** and **Android SDK 35**.
 - **Sürükle-Bırak (Izgara + Klasör + Dock'a Ekle / Dock'tan Çıkar):** Herhangi bir ikona basılı tutup parmağınızı kaydırarak uygulamaları sayfalar arasında taşıyabilir, klasöre bırakabilir, **alt Dock'a sürükleyip sabitleyebilir** veya **Dock'tan sürükleyip ana ekrana çıkarabilirsiniz**.
 - **Dahili "HNM Ayarlar" Uygulaması:** Optimizer, pil sağlığı ve sıcaklığı (`°C`), ekran parlaklığı, görünüm modu, ses profilleri, depolama, RAM ve `7×7`'ye kadar ızgara/klasör ile Dock boyutu (`%75–%125`) özelleştirmelerini tek çatı altında sunar.
 
-### 📦 İndirme ve Kurulum (test `v0.3.7` / kararlı `v0.3.6`)
+### 📦 İndirme ve Kurulum (`v0.3.7`)
 
-Güncel test APK’sını veya kararlı sürümü doğrudan indirebilirsiniz:
-- **[Güncel test APK’sı: `HNMUI-v0.3.7-test.apk`](releases/HNMUI-v0.3.7-test.apk)** — son arayüz düzeltmelerini içerir; imza farkı için yukarıdaki notu okuyun.
-- **[Kararlı sürüm APK (GitHub Raw): `HNMUI-latest.apk`](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk)**
-- **[Sürüm Sabit APK (`v0.3.6`): `HNMUI-v0.3.6.apk`](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-v0.3.6.apk)**
-- **[Doğrudan Depodan İndir: `releases/HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
+Son güncel sürüm 0.3.7’yi doğrudan indirebilirsiniz:
+- **[Son Güncel APK: `HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
+- **[Sürüm Sabit APK (`v0.3.7`): `HNMUI-v0.3.7.apk`](releases/HNMUI-v0.3.7.apk)**
+- **[Önceki sürüm (`v0.3.6`): `HNMUI-v0.3.6.apk`](releases/HNMUI-v0.3.6.apk)**
 - Kurulumdan sonra ana ekranın üstündeki **"Ayarla"** çubuğuna dokunup varsayılan ana ekran uygulaması olarak **HNMUI**'yi seçmeniz yeterlidir.
 
 ### 🛠️ Kaynak Koddan Derleme
