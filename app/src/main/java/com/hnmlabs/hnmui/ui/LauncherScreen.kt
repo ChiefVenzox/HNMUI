@@ -302,6 +302,8 @@ fun LauncherScreen(
 
     var rootWidthPx by remember { mutableFloatStateOf(1080f) }
     var rootHeightPx by remember { mutableFloatStateOf(2340f) }
+    var dockBarHeightPx by remember { mutableIntStateOf(0) }
+    val dockBarClearance = with(density) { dockBarHeightPx.toDp() }
 
     var liveBatteryPercent by remember { mutableIntStateOf(100) }
     var liveIsCharging by remember { mutableStateOf(false) }
@@ -662,7 +664,8 @@ fun LauncherScreen(
                                     onFolderClick = viewModel::openHomeFolder,
                                     onOpenHnmSettings = viewModel::openHnmSettings,
                                     onToggleEditMode = viewModel::toggleEditMode,
-                                    onPickWallpaper = onPickWallpaper
+                                    onPickWallpaper = onPickWallpaper,
+                                    bottomOverlayClearance = dockBarClearance
                                 )
                             }
                         }
@@ -704,7 +707,8 @@ fun LauncherScreen(
                         onDismissQuickMenuAndEnterEdit = viewModel::enterEditModeForDrag,
                         onDragMoved = handleDragMoved,
                         onDragEnded = viewModel::commitDragDrop,
-                        onOptimizerPillClick = onOpenOptimizerDefault
+                        onOptimizerPillClick = onOpenOptimizerDefault,
+                        modifier = Modifier.onSizeChanged { dockBarHeightPx = it.height }
                     )
                 }
 
@@ -726,7 +730,6 @@ fun LauncherScreen(
                         themeMode = state.customization.themeMode,
                         onOpenControlCenter = viewModel::openControlCenter,
                         onOpenNotificationCenter = viewModel::openNotificationCenter,
-                        onOpenOptimizer = onOpenOptimizerDefault,
                         onToggleThemeMode = {
                             viewModel.updateCustomization {
                                 it.copy(themeMode = it.themeMode.nextMode())

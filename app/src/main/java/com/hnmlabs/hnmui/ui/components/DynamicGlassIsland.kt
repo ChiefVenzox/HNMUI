@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.Close
@@ -59,11 +58,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
-import androidx.compose.ui.unit.sp
 import com.hnmlabs.hnmui.model.HnmThemeMode
 import com.hnmlabs.hnmui.ui.theme.HnmMotion
 import com.hnmlabs.hnmui.ui.theme.HnmPalette
@@ -119,7 +118,6 @@ fun DynamicGlassIsland(
     onOpenControlCenter: () -> Unit,
     onOpenNotificationCenter: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenOptimizer: (() -> Unit)? = null,
     onToggleThemeMode: (() -> Unit)? = null
 ) {
     val colors = HnmTheme.colors
@@ -162,17 +160,27 @@ fun DynamicGlassIsland(
         }
     }
 
-    // Merkez kamera deliği (Redmi Note 10 punch-hole vb.) şeridi içine hizala;
-    // böylece ana ekranın en üst uygulama satırıyla asla çakışmaz!
+    val isExpanded = visualState == DynamicIslandVisualState.EXPANDED
+    // Kompakt kapsül kamera deliğine yakın durur; açılan kart durum çubuğunun altına iner.
     val cutoutTop = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
-    val effectiveTopMargin = if (cutoutTop > 26.dp) {
+    val compactTopMargin = if (cutoutTop > 26.dp) {
         ((cutoutTop - 26.dp) * 0.5f).coerceIn(4.dp, 12.dp)
     } else {
         7.dp
     }
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val effectiveTopMargin = if (isExpanded) {
+        max(max(statusTop, cutoutTop), LocalHnmTopBarHeight.current) + 8.dp
+    } else {
+        compactTopMargin
+    }
+    val animatedTopMargin by animateDpAsState(
+        targetValue = effectiveTopMargin,
+        animationSpec = HnmMotion.sheetSpring(),
+        label = "islandTopMargin"
+    )
 
     // Yay fiziğiyle genişlik, yükseklik ve köşe yuvarlatma hesaplaması
-    val isExpanded = visualState == DynamicIslandVisualState.EXPANDED
     val isAlert = visualState in setOf(
         DynamicIslandVisualState.ALERT_CHARGING,
         DynamicIslandVisualState.ALERT_VOLUME,
@@ -181,12 +189,15 @@ fun DynamicGlassIsland(
     )
 
     val targetWidth = when {
-        isExpanded -> 336.dp
+        isExpanded -> minOf(
+            320.dp,
+            (LocalConfiguration.current.screenWidthDp - 32).coerceAtLeast(240).dp
+        )
         isAlert -> 220.dp
         else -> 82.dp
     }
     val targetHeight = when {
-        isExpanded -> 136.dp
+        isExpanded -> 108.dp
         isAlert -> 34.dp
         else -> 25.dp
     }
@@ -217,15 +228,15 @@ fun DynamicGlassIsland(
         if (colors.isDark) {
             Brush.verticalGradient(
                 colors = listOf(
-                    Color(0xEE0B0F19),
-                    Color(0xF6030712)
+                    if (isExpanded) Color(0xFF0B0F19) else Color(0xEE0B0F19),
+                    if (isExpanded) Color(0xFF030712) else Color(0xF6030712)
                 )
             )
         } else {
             Brush.verticalGradient(
                 colors = listOf(
-                    Color(0xF5FFFFFF),
-                    Color(0xEEF1F5F9)
+                    if (isExpanded) Color(0xFFFFFFFF) else Color(0xF5FFFFFF),
+                    if (isExpanded) Color(0xFFF1F5F9) else Color(0xEEF1F5F9)
                 )
             )
         }
@@ -263,7 +274,7 @@ fun DynamicGlassIsland(
 
     Box(
         modifier = modifier
-            .padding(top = effectiveTopMargin)
+            .padding(top = animatedTopMargin)
             .width(animatedWidth)
             .height(animatedHeight)
             .clip(shape)
@@ -390,7 +401,7 @@ fun DynamicGlassIsland(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(
@@ -417,59 +428,30 @@ fun DynamicGlassIsland(
                                     )
                                 }
                                 Text(
-                                    text = "HNM Akıllı Kapsül",
+                                    text = "Akıllı Kapsül",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textPrimary
                                 )
                             }
 
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            Box(
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.controlInactiveFill)
+                                    .clickable {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        visualState = DynamicIslandVisualState.COMPACT
+                                    },
+                                contentAlignment = Alignment.Center
                             ) {
-                                Row(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            if (isCharging) Color(0x3330D158) else colors.controlInactiveFill
-                                        )
-                                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.BatteryChargingFull,
-                                        contentDescription = null,
-                                        tint = if (isCharging) Color(0xFF30D158) else colors.textMuted,
-                                        modifier = Modifier.size(12.dp)
-                                    )
-                                    Text(
-                                        text = "%$batteryPercent",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (isCharging) Color(0xFF30D158) else colors.textPrimary
-                                    )
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clip(CircleShape)
-                                        .background(colors.controlInactiveFill)
-                                        .clickable {
-                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            visualState = DynamicIslandVisualState.COMPACT
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Close,
-                                        contentDescription = "Kapat",
-                                        tint = colors.textMuted,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Kapat",
+                                    tint = colors.textMuted,
+                                    modifier = Modifier.size(14.dp)
+                                )
                             }
                         }
 
@@ -502,30 +484,10 @@ fun DynamicGlassIsland(
                                     text = themeMode.shortTitleTr,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = colors.textPrimary
+                                    color = colors.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                            }
-
-                            if (onOpenOptimizer != null) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(HnmPalette.SuccessGreen.copy(alpha = 0.22f))
-                                        .clickable {
-                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            visualState = DynamicIslandVisualState.COMPACT
-                                            onOpenOptimizer()
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
-                                        contentDescription = "Optimizer ve Hoparlör Testi",
-                                        tint = HnmPalette.SuccessGreen,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
                             }
 
                             Box(

@@ -5,6 +5,13 @@ All notable changes to **HNMUI** are documented in this file.
 
 ---
 
+## [0.3.10] — 2026-12-05 (Home layout spacing / Ana ekran yerleşim aralıkları)
+
+- **TR:** Akıllı Kapsül açılınca durum çubuğunun altına yerleşir; boyutu ve kontrolleri sadeleştirildi, arka planı opaklaştırıldı. Ana ekran ızgarası Dock ve sayfa göstergesinin gerçek yüksekliğine göre alt boşluk ayırır; sık satırlarda ikonları kalan yüksekliğe sığdırarak son satır etiketlerinin çakışmasını önler.
+- **EN:** The expanded Dynamic Island sits below the status bar with a smaller, simpler, opaque card. The Home grid reserves the measured Dock and page-indicator height and fits icons into dense layouts so bottom-row labels do not overlap the controls.
+
+---
+
 ## [0.3.9] — 2026-12-05 (Device-specific Redmi preset / Redmi ön ayarını cihaza özel gösterme)
 
 - **TR:** "Redmi Note 10 önerilen minimal ayarları uygula" düğmesi yalnızca Redmi Note 10 olarak tanınan cihazlarda gösterilir. AMOLED saf siyah seçeneği diğer cihazlar için genel bir açıklama kullanır.

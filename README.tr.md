@@ -4,7 +4,7 @@
 
 **iOS Sadeliği, Android Özgürlüğüyle Buluştu — Buzlu Cam Dokulu 120 FPS Ana Ekran**
 
-[![Son Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.3.9-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
+[![Son Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.3.10-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
 [![CI & Güvenlik](https://img.shields.io/github/actions/workflow/status/ChiefVenzox/HNMUI/android-ci.yml?branch=main&style=for-the-badge&label=CI%20%26%20G%C3%BCvenlik)](https://github.com/ChiefVenzox/HNMUI/actions)
 [![Gizlilik](https://img.shields.io/badge/Gizlilik-S%C4%B1f%C4%B1r%20%C4%B0nternet-10B981?style=for-the-badge)](SECURITY.md#türkçe)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-F59E0B?style=for-the-badge)](LICENSE)
@@ -16,12 +16,12 @@
 ---
 
 > [!TIP]
-> ### 📦 Son Güncel APK (`v0.3.9`)
-> - **⬇️ HNMUI 0.3.9:** [**HNMUI-latest.apk İndir**](releases/HNMUI-latest.apk) — Redmi Note 10 ön ayarını yalnızca ilgili cihazda gösterir; 0.3.8 durum çubuğu iyileştirmesini içerir.
-> - **📌 Sürüm sabit bağlantı:** [**HNMUI-v0.3.9.apk İndir**](releases/HNMUI-v0.3.9.apk)
-> - **📁 Önceki sürüm (`v0.3.8`):** [**HNMUI-v0.3.8.apk**](releases/HNMUI-v0.3.8.apk)
+> ### 📦 Son Güncel APK (`v0.3.10`)
+> - **⬇️ HNMUI 0.3.10:** [**HNMUI-latest.apk İndir**](releases/HNMUI-latest.apk) — açılan Akıllı Kapsül sadeleştirildi; alt uygulama etiketlerinin Dock kontrollerine binmesi giderildi.
+> - **📌 Sürüm sabit bağlantı:** [**HNMUI-v0.3.10.apk İndir**](releases/HNMUI-v0.3.10.apk)
+> - **📁 Önceki sürüm (`v0.3.9`):** [**HNMUI-v0.3.9.apk**](releases/HNMUI-v0.3.9.apk)
 >
-> Yayın anahtarı yapılandırılmadığı için 0.3.9 APK’sı 0.3.8 ve 0.3.7 ile aynı geliştirme anahtarıyla imzalıdır; bu sürümlerin üzerine kurulabilir. İmzası 0.3.6’dan farklıdır; 0.3.6 üzerine doğrudan kurulamaz. Eski sürümü kaldırmak uygulama verilerini silebilir.
+> Yayın anahtarı yapılandırılmadığı için 0.3.10 APK’sı 0.3.9–0.3.7 ile aynı geliştirme anahtarıyla imzalıdır; bu sürümlerin üzerine kurulabilir. İmzası 0.3.6’dan farklıdır; 0.3.6 üzerine doğrudan kurulamaz. Eski sürümü kaldırmak uygulama verilerini silebilir.
 
 ---
 
@@ -42,10 +42,10 @@
 
 ## 📦 İndirme ve Kurulum
 
-Son güncel sürüm 0.3.9’u doğrudan indirebilirsiniz:
+Son güncel sürüm 0.3.10’u doğrudan indirebilirsiniz:
 - **[Son Güncel APK: `HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
-- **[Sürüm Sabit APK (`v0.3.9`): `HNMUI-v0.3.9.apk`](releases/HNMUI-v0.3.9.apk)**
-- **[Önceki sürüm (`v0.3.8`): `HNMUI-v0.3.8.apk`](releases/HNMUI-v0.3.8.apk)**
+- **[Sürüm Sabit APK (`v0.3.10`): `HNMUI-v0.3.10.apk`](releases/HNMUI-v0.3.10.apk)**
+- **[Önceki sürüm (`v0.3.9`): `HNMUI-v0.3.9.apk`](releases/HNMUI-v0.3.9.apk)**
 - Kurulumdan sonra ana ekranın üstündeki **"Ayarla"** çubuğuna dokunarak varsayılan ana ekran uygulaması olarak **HNMUI**'yi seçebilirsiniz.
 
 ## 🏗️ Proje Yapısı ve Dağıtım Profilleri

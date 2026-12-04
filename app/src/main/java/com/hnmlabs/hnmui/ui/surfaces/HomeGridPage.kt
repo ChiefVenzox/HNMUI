@@ -16,6 +16,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,6 +56,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -105,19 +107,21 @@ fun HomeGridPage(
     onOpenHnmSettings: () -> Unit,
     onToggleEditMode: () -> Unit,
     onPickWallpaper: () -> Unit,
+    bottomOverlayClearance: Dp = 0.dp,
     modifier: Modifier = Modifier
 ) {
     val colors = HnmTheme.colors
     val haptics = LocalHapticFeedback.current
 
     val isLandscape = gridSpec.columns > gridSpec.rows
-    val bottomDockClearanceDp = if (!gridSpec.dockVisible) {
+    val estimatedDockClearanceDp = if (!gridSpec.dockVisible) {
         32.dp
     } else if (isLandscape) {
         (88 * gridSpec.dockScaleFactor).roundToInt().coerceIn(72, 104).dp
     } else {
         (134 * gridSpec.dockScaleFactor).roundToInt().coerceIn(108, 168).dp
     }
+    val bottomDockClearanceDp = maxOf(estimatedDockClearanceDp, bottomOverlayClearance + 12.dp)
 
     val isDragging = dragController.isDragging
     val hoveredTarget = if (isDragging) dragController.hoveredTarget else null
@@ -274,7 +278,7 @@ fun HomeGridPage(
         }
 
         // Dinamik columns x rows ana ekran ızgarası (4x4'ten 7x7'ye kadar)
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .onGloballyPositioned { coords ->
@@ -284,149 +288,164 @@ fun HomeGridPage(
                             rect = Rect(coords.positionInRoot(), coords.size.toSize())
                         )
                     }
-                },
-            verticalArrangement = Arrangement.SpaceEvenly
+                }
         ) {
-            for (rowIndex in 0 until gridSpec.rows) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
-                ) {
-                    for (colIndex in 0 until gridSpec.columns) {
-                        val slotIndex = rowIndex * gridSpec.columns + colIndex
-                        val item = page.items.getOrNull(slotIndex)
+            // Alt çubuğa gerçek boyutuyla yer ayırırken yoğun ızgaralarda ikonları da
+            // kalan yüksekliğe sığdır; son satırın etiketi göstergelerin altına taşmasın.
+            val labelSpace = if (gridSpec.showHomeLabels) {
+                (30f * LocalDensity.current.fontScale).dp
+            } else {
+                10.dp
+            }
+            val fittedIconSizeDp = minOf(
+                gridSpec.iconSizeDp,
+                ((maxHeight / gridSpec.rows) - labelSpace).value.toInt().coerceAtLeast(28)
+            )
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                for (rowIndex in 0 until gridSpec.rows) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        for (colIndex in 0 until gridSpec.columns) {
+                            val slotIndex = rowIndex * gridSpec.columns + colIndex
+                            val item = page.items.getOrNull(slotIndex)
 
-                        val isCellHovered = hoveredTarget is HoverDropTarget.HomeCell &&
-                            hoveredTarget.pageIndex == homePageIndex &&
-                            hoveredTarget.slotIndex == slotIndex
+                            val isCellHovered = hoveredTarget is HoverDropTarget.HomeCell &&
+                                hoveredTarget.pageIndex == homePageIndex &&
+                                hoveredTarget.slotIndex == slotIndex
 
-                        val isFolderMergeHovered = hoveredTarget is HoverDropTarget.MergeIntoFolder &&
-                            hoveredTarget.pageIndex == homePageIndex &&
-                            hoveredTarget.slotIndex == slotIndex
+                            val isFolderMergeHovered = hoveredTarget is HoverDropTarget.MergeIntoFolder &&
+                                hoveredTarget.pageIndex == homePageIndex &&
+                                hoveredTarget.slotIndex == slotIndex
 
-                        val isCreateFolderHovered = hoveredTarget is HoverDropTarget.CreateFolderWithApp &&
-                            hoveredTarget.pageIndex == homePageIndex &&
-                            hoveredTarget.slotIndex == slotIndex
+                            val isCreateFolderHovered = hoveredTarget is HoverDropTarget.CreateFolderWithApp &&
+                                hoveredTarget.pageIndex == homePageIndex &&
+                                hoveredTarget.slotIndex == slotIndex
 
-                        val showCellHighlight = isCellHovered && dragController.isDragging
-                        val showCreateFolderHighlight = isCreateFolderHovered && dragController.isDragging
+                            val showCellHighlight = isCellHovered && dragController.isDragging
+                            val showCreateFolderHighlight = isCreateFolderHovered && dragController.isDragging
 
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.TopCenter
-                        ) {
-                            if (showCellHighlight) {
-                                Box(
-                                    modifier = Modifier
-                                        .padding(top = if (gridSpec.iconSizeDp <= 42) 2.dp else 4.dp)
-                                        .size(gridSpec.iconSizeDp.dp)
-                                        .clip(SquircleShape.Icon)
-                                        .background(Color(0x2838BDF8))
-                                        .border(
-                                            width = 1.2.dp,
-                                            color = Color(0x9938BDF8),
-                                            shape = SquircleShape.Icon
-                                        )
-                                )
-                            }
-
-                            if (showCreateFolderHighlight) {
-                                Box(
-                                    modifier = Modifier
-                                        .padding(top = if (gridSpec.iconSizeDp <= 42) 0.dp else 1.dp)
-                                        .size((gridSpec.iconSizeDp + 8).dp)
-                                        .graphicsLayer {
-                                            scaleX = 1.08f
-                                            scaleY = 1.08f
-                                        }
-                                        .clip(SquircleShape.Icon)
-                                        .background(colors.glassPillFillTop)
-                                        .border(
-                                            width = 1.5.dp,
-                                            color = colors.accentCyan,
-                                            shape = SquircleShape.Icon
-                                        )
-                                )
-                            }
-
-                            when (item) {
-                                is ResolvedHomeItem.App -> {
-                                    AppIconTile(
-                                        app = item.app,
-                                        iconSize = gridSpec.iconSizeDp.dp,
-                                        showLabel = gridSpec.showHomeLabels,
-                                        isEditMode = isEditMode,
-                                        enableInternalClickHandling = false,
-                                        cachedIconProvider = cachedIconProvider,
-                                        loadIconSuspend = loadIconSuspend,
-                                        onClick = {},
-                                        onLongClick = {},
-                                        onRemoveInEditMode = {
-                                            onRemoveAppFromHome(item.app.key)
-                                        },
-                                        modifier = Modifier.launcherDraggableItem(
-                                            keyId = item.itemId,
-                                            originProvider = {
-                                                DragOrigin.HomeSlot(
-                                                    pageIndex = homePageIndex,
-                                                    slotIndex = slotIndex,
-                                                    item = item
-                                                )
-                                            },
-                                            controller = dragController,
-                                            isEditMode = isEditMode,
-                                            onTap = {
-                                                if (!isEditMode) onAppClick(item.app)
-                                            },
-                                            onOpenQuickMenu = { onAppLongPress(item.app) },
-                                            onDismissQuickMenuAndEnterEdit = onDismissQuickMenuAndEnterEdit,
-                                            onDragMoved = onDragMoved,
-                                            onDragEnded = onDragEnded
-                                        )
+                            Box(
+                                modifier = Modifier.weight(1f),
+                                contentAlignment = Alignment.TopCenter
+                            ) {
+                                if (showCellHighlight) {
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(top = if (fittedIconSizeDp <= 42) 2.dp else 4.dp)
+                                            .size(fittedIconSizeDp.dp)
+                                            .clip(SquircleShape.Icon)
+                                            .background(Color(0x2838BDF8))
+                                            .border(
+                                                width = 1.2.dp,
+                                                color = Color(0x9938BDF8),
+                                                shape = SquircleShape.Icon
+                                            )
                                     )
                                 }
 
-                                is ResolvedHomeItem.Folder -> {
-                                    FolderIconTile(
-                                        folder = item,
-                                        iconSize = gridSpec.iconSizeDp.dp,
-                                        previewColumns = gridSpec.folderPreviewColumns,
-                                        showLabel = gridSpec.showHomeLabels,
-                                        isEditMode = isEditMode,
-                                        isDropTargetHighlighted = isFolderMergeHovered,
-                                        enableInternalClickHandling = false,
-                                        cachedIconProvider = cachedIconProvider,
-                                        loadIconSuspend = loadIconSuspend,
-                                        onClick = {},
-                                        onLongClick = {},
-                                        modifier = Modifier.launcherDraggableItem(
-                                            keyId = item.itemId,
-                                            originProvider = {
-                                                DragOrigin.HomeSlot(
-                                                    pageIndex = homePageIndex,
-                                                    slotIndex = slotIndex,
-                                                    item = item
-                                                )
-                                            },
-                                            controller = dragController,
-                                            isEditMode = isEditMode,
-                                            onTap = { onFolderClick(item) },
-                                            onOpenQuickMenu = { onFolderClick(item) },
-                                            onDismissQuickMenuAndEnterEdit = onDismissQuickMenuAndEnterEdit,
-                                            onDragMoved = onDragMoved,
-                                            onDragEnded = onDragEnded
-                                        )
+                                if (showCreateFolderHighlight) {
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(top = if (fittedIconSizeDp <= 42) 0.dp else 1.dp)
+                                            .size((fittedIconSizeDp + 8).dp)
+                                            .graphicsLayer {
+                                                scaleX = 1.08f
+                                                scaleY = 1.08f
+                                            }
+                                            .clip(SquircleShape.Icon)
+                                            .background(colors.glassPillFillTop)
+                                            .border(
+                                                width = 1.5.dp,
+                                                color = colors.accentCyan,
+                                                shape = SquircleShape.Icon
+                                            )
                                     )
                                 }
 
-                                null -> {
-                                    val emptySlotHeight = if (gridSpec.showHomeLabels) {
-                                        (gridSpec.iconSizeDp + 18).dp
-                                    } else {
-                                        (gridSpec.iconSizeDp + 6).dp
+                                when (item) {
+                                    is ResolvedHomeItem.App -> {
+                                        AppIconTile(
+                                            app = item.app,
+                                            iconSize = fittedIconSizeDp.dp,
+                                            showLabel = gridSpec.showHomeLabels,
+                                            isEditMode = isEditMode,
+                                            enableInternalClickHandling = false,
+                                            cachedIconProvider = cachedIconProvider,
+                                            loadIconSuspend = loadIconSuspend,
+                                            onClick = {},
+                                            onLongClick = {},
+                                            onRemoveInEditMode = {
+                                                onRemoveAppFromHome(item.app.key)
+                                            },
+                                            modifier = Modifier.launcherDraggableItem(
+                                                keyId = item.itemId,
+                                                originProvider = {
+                                                    DragOrigin.HomeSlot(
+                                                        pageIndex = homePageIndex,
+                                                        slotIndex = slotIndex,
+                                                        item = item
+                                                    )
+                                                },
+                                                controller = dragController,
+                                                isEditMode = isEditMode,
+                                                onTap = {
+                                                    if (!isEditMode) onAppClick(item.app)
+                                                },
+                                                onOpenQuickMenu = { onAppLongPress(item.app) },
+                                                onDismissQuickMenuAndEnterEdit = onDismissQuickMenuAndEnterEdit,
+                                                onDragMoved = onDragMoved,
+                                                onDragEnded = onDragEnded
+                                            )
+                                        )
                                     }
-                                    Spacer(modifier = Modifier.height(emptySlotHeight))
+
+                                    is ResolvedHomeItem.Folder -> {
+                                        FolderIconTile(
+                                            folder = item,
+                                            iconSize = fittedIconSizeDp.dp,
+                                            previewColumns = gridSpec.folderPreviewColumns,
+                                            showLabel = gridSpec.showHomeLabels,
+                                            isEditMode = isEditMode,
+                                            isDropTargetHighlighted = isFolderMergeHovered,
+                                            enableInternalClickHandling = false,
+                                            cachedIconProvider = cachedIconProvider,
+                                            loadIconSuspend = loadIconSuspend,
+                                            onClick = {},
+                                            onLongClick = {},
+                                            modifier = Modifier.launcherDraggableItem(
+                                                keyId = item.itemId,
+                                                originProvider = {
+                                                    DragOrigin.HomeSlot(
+                                                        pageIndex = homePageIndex,
+                                                        slotIndex = slotIndex,
+                                                        item = item
+                                                    )
+                                                },
+                                                controller = dragController,
+                                                isEditMode = isEditMode,
+                                                onTap = { onFolderClick(item) },
+                                                onOpenQuickMenu = { onFolderClick(item) },
+                                                onDismissQuickMenuAndEnterEdit = onDismissQuickMenuAndEnterEdit,
+                                                onDragMoved = onDragMoved,
+                                                onDragEnded = onDragEnded
+                                            )
+                                        )
+                                    }
+
+                                    null -> {
+                                        val emptySlotHeight = if (gridSpec.showHomeLabels) {
+                                            (fittedIconSizeDp + 18).dp
+                                        } else {
+                                            (fittedIconSizeDp + 6).dp
+                                        }
+                                        Spacer(modifier = Modifier.height(emptySlotHeight))
+                                    }
                                 }
                             }
                         }
