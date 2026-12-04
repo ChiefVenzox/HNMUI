@@ -5,6 +5,13 @@ All notable changes to **HNMUI** are documented in this file.
 
 ---
 
+## [0.3.11] — 2026-12-05 (Notification panel visual cleanup / Bildirim paneli sadeleştirmesi)
+
+- **TR:** Bildirim panelindeki ağır, iç içe cam kutular azaltıldı. Bildirimler daha ince ve düz satırlarda; hatırlatıcılar ile hızlı geçiş bölümleri dış kart olmadan, ayırıcılarla sunuluyor. Üst bağlantılar ve durum bilgileri sadeleştirildi; açık/koyu tema metin renkleri düzeltildi.
+- **EN:** Reduced nested glass boxes in the Notification Center. Notifications use flatter compact rows; reminders and quick apps use open sections with dividers. Header actions and status details are lighter, with theme-aware text colors.
+
+---
+
 ## [0.3.10] — 2026-12-05 (Home layout spacing / Ana ekran yerleşim aralıkları)
 
 - **TR:** Akıllı Kapsül açılınca durum çubuğunun altına yerleşir; boyutu ve kontrolleri sadeleştirildi, arka planı opaklaştırıldı. Ana ekran ızgarası Dock ve sayfa göstergesinin gerçek yüksekliğine göre alt boşluk ayırır; sık satırlarda ikonları kalan yüksekliğe sığdırarak son satır etiketlerinin çakışmasını önler.

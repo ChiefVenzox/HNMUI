@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,8 +95,6 @@ import com.hnmlabs.hnmui.model.AppItem
 import com.hnmlabs.hnmui.model.LiveNotificationCard
 import com.hnmlabs.hnmui.model.QuickNoteItem
 import com.hnmlabs.hnmui.ui.components.AppIconTile
-import com.hnmlabs.hnmui.ui.components.GlassSurface
-import com.hnmlabs.hnmui.ui.components.GlassTone
 import com.hnmlabs.hnmui.ui.components.MiniAppIconPreview
 import com.hnmlabs.hnmui.ui.components.SquircleShape
 import com.hnmlabs.hnmui.ui.components.hnmSafeTopPadding
@@ -264,7 +264,7 @@ fun NotificationCenterOverlay(
                     .navigationBarsPadding(),
                 state = listState,
                 contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item(key = "cover_header") {
                     Column(
@@ -272,53 +272,49 @@ fun NotificationCenterOverlay(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
-                // Üst sağ/sol geçiş hapları (Denetim Merkezi'ne hızlı geçiş & isteğe bağlı sistem çekmecesi)
+                // Kutusuz geçiş bağlantıları panelin üstünü hafif tutar.
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    GlassSurface(
-                        shape = RoundedCornerShape(16.dp),
-                        tone = GlassTone.PILL,
-                        modifier = Modifier.clickable {
-                            onDismiss()
-                            onOpenSystemShadeFallback()
-                        }
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                onDismiss()
+                                onOpenSystemShadeFallback()
+                            }
+                            .heightIn(min = 40.dp)
+                            .padding(horizontal = 4.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                contentDescription = null,
-                                tint = HnmPalette.TextMuted,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = "Sistem Bildirimleri",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = HnmPalette.TextSecondary
-                            )
-                        }
-                    }
-
-                    GlassSurface(
-                        shape = RoundedCornerShape(16.dp),
-                        tone = GlassTone.PILL,
-                        modifier = Modifier.clickable {
-                            onOpenControlCenter()
-                        }
-                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(13.dp)
+                        )
                         Text(
-                            text = "Denetim Merkezi →",
+                            text = "Sistem Bildirimleri",
                             style = MaterialTheme.typography.labelSmall,
-                            color = HnmPalette.AccentCyan,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            color = colors.textSecondary
                         )
                     }
+
+                    Text(
+                        text = "Denetim Merkezi →",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.accentCyan,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                onOpenControlCenter()
+                            }
+                            .heightIn(min = 40.dp)
+                            .padding(horizontal = 4.dp, vertical = 7.dp)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -327,7 +323,7 @@ fun NotificationCenterOverlay(
                 Text(
                     text = now.format(dateFmt).replaceFirstChar { it.titlecase(trLocale) },
                     style = MaterialTheme.typography.titleMedium,
-                    color = HnmPalette.TextSecondary,
+                    color = colors.textSecondary,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
@@ -341,35 +337,32 @@ fun NotificationCenterOverlay(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Minimalist canlı durum kapsülleri (Pil & Ses Modu)
+                // Pil ve ses durumu, ekstra cam kutular oluşturmadan tek satırda görünür.
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    GlassSurface(
-                        shape = RoundedCornerShape(18.dp),
-                        tone = GlassTone.PILL
+                    Row(
+                        modifier = Modifier
+                            .heightIn(min = 36.dp)
+                            .padding(horizontal = 3.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (battery.isCharging) {
-                                    Icons.Rounded.BatteryChargingFull
-                                } else {
-                                    Icons.Rounded.BatteryStd
-                                },
-                                contentDescription = null,
-                                tint = if (battery.isCharging) HnmPalette.SuccessGreen else colors.textPrimary,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = "%${battery.levelPercent} • ${battery.temperatureCelsius}°C",
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
+                        Icon(
+                            imageVector = if (battery.isCharging) {
+                                Icons.Rounded.BatteryChargingFull
+                            } else {
+                                Icons.Rounded.BatteryStd
+                            },
+                            contentDescription = null,
+                            tint = if (battery.isCharging) colors.successGreen else colors.textPrimary,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = "%${battery.levelPercent} • ${battery.temperatureCelsius}°C",
+                            style = MaterialTheme.typography.labelSmall
+                        )
                     }
 
                     val ringerLabel = when (ringerMode) {
@@ -383,42 +376,40 @@ fun NotificationCenterOverlay(
                         else -> Icons.AutoMirrored.Rounded.VolumeUp
                     }
 
-                    GlassSurface(
-                        shape = RoundedCornerShape(18.dp),
-                        tone = GlassTone.PILL,
-                        modifier = Modifier.clickable {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            val next = if (ringerMode == AudioManager.RINGER_MODE_NORMAL) {
-                                AudioManager.RINGER_MODE_VIBRATE
-                            } else {
-                                AudioManager.RINGER_MODE_NORMAL
-                            }
-                            ringerMode = next
-                            coroutineScope.launch {
-                                val actual = withContext(Dispatchers.IO) {
-                                    DeviceSystemController.setRingerMode(context, next)
-                                    DeviceSystemController.readAudioSnapshot(context).ringerMode
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                val next = if (ringerMode == AudioManager.RINGER_MODE_NORMAL) {
+                                    AudioManager.RINGER_MODE_VIBRATE
+                                } else {
+                                    AudioManager.RINGER_MODE_NORMAL
                                 }
-                                ringerMode = actual
+                                ringerMode = next
+                                coroutineScope.launch {
+                                    val actual = withContext(Dispatchers.IO) {
+                                        DeviceSystemController.setRingerMode(context, next)
+                                        DeviceSystemController.readAudioSnapshot(context).ringerMode
+                                    }
+                                    ringerMode = actual
+                                }
                             }
-                        }
+                            .heightIn(min = 40.dp)
+                            .padding(horizontal = 3.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = ringerIcon,
-                                contentDescription = null,
-                                tint = HnmPalette.AccentCyan,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = ringerLabel,
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
+                        Icon(
+                            imageVector = ringerIcon,
+                            contentDescription = null,
+                            tint = colors.accentCyan,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = ringerLabel,
+                            style = MaterialTheme.typography.labelSmall
+                        )
                     }
                 }
 
@@ -426,7 +417,7 @@ fun NotificationCenterOverlay(
                 }
 
                 // Başlık da listenin parçasıdır; kısa yatay ekranlarda içerik erişilebilir kalır.
-                    if (liveNotifications.isNotEmpty()) {
+                    if (uniqueNotifications.isNotEmpty()) {
                         item(key = "notif_header") {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -434,14 +425,15 @@ fun NotificationCenterOverlay(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "BİLDİRİMLER",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = HnmPalette.TextMuted
+                                    text = "Bildirimler",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.textPrimary
                                 )
                                 Text(
-                                    text = "Tümünü Temizle",
+                                    text = "Tümünü temizle",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = HnmPalette.AccentCyan,
+                                    color = colors.accentCyan,
                                     modifier = Modifier.clickable { onClearAllNotificationCards() }
                                 )
                             }
@@ -449,22 +441,25 @@ fun NotificationCenterOverlay(
 
                         items(uniqueNotifications, key = { it.key }) { card ->
                             val matchedApp = appByPackage[card.packageName]
-                            GlassSurface(
+                            val notificationShape = RoundedCornerShape(16.dp)
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clip(notificationShape)
+                                    .background(
+                                        if (colors.isDark) Color(0x99202B3A) else Color(0xB8FFFFFF)
+                                    )
                                     .clickable {
                                         if (matchedApp != null) {
                                             onDismiss()
                                             onLaunchApp(matchedApp)
                                         }
-                                    },
-                                shape = RoundedCornerShape(22.dp),
-                                tone = GlassTone.ELEVATED_MODAL
+                                    }
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(14.dp),
+                                        .padding(horizontal = 12.dp, vertical = 11.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
@@ -503,7 +498,7 @@ fun NotificationCenterOverlay(
                                             Text(
                                                 text = card.message,
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = HnmPalette.TextSecondary,
+                                                color = colors.textSecondary,
                                                 maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -517,7 +512,7 @@ fun NotificationCenterOverlay(
                                         Icon(
                                             imageVector = Icons.Rounded.Close,
                                             contentDescription = "Kapat",
-                                            tint = HnmPalette.TextMuted,
+                                            tint = colors.textMuted,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -526,190 +521,180 @@ fun NotificationCenterOverlay(
                         }
                     }
 
-                    // Hızlı Hatırlatıcı & Not Yığını (iOS Bildirim Merkezi Odak Kartı)
+                    // Dış kart olmadan açık bir hatırlatıcı bölümü.
                     item(key = "quick_reminders_card") {
-                        GlassSurface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = SquircleShape.Card,
-                            tone = GlassTone.ELEVATED_MODAL
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp, vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Column(
+                            HorizontalDivider(color = colors.divider)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Anlık Hatırlatıcılar",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = "${quickNotes.count { !it.isDone }} aktif",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.accentCyan
+                                )
+                            }
+
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(colors.surfaceSubtleFill)
+                                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Anlık Hatırlatıcılar",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        text = "${quickNotes.count { !it.isDone }} aktif",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = HnmPalette.AccentCyan
-                                    )
-                                }
-
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(colors.surfaceSubtleFill)
-                                        .padding(horizontal = 12.dp, vertical = 9.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(modifier = Modifier.weight(1f)) {
-                                        if (draftNote.isEmpty()) {
-                                            Text(
-                                                text = "Buraya hızlı not veya hatırlatıcı bırak...",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = HnmPalette.TextMuted
-                                            )
-                                        }
-                                        BasicTextField(
-                                            value = draftNote,
-                                            onValueChange = { draftNote = it },
-                                            singleLine = true,
-                                            textStyle = MaterialTheme.typography.bodySmall.copy(
-                                                color = colors.textPrimary
-                                            ),
-                                            cursorBrush = SolidColor(HnmPalette.AccentCyan),
-                                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                            keyboardActions = KeyboardActions(
-                                                onDone = {
-                                                    if (draftNote.isNotBlank()) {
-                                                        onAddQuickNote(draftNote)
-                                                        draftNote = ""
-                                                        focusManager.clearFocus()
-                                                    }
-                                                }
-                                            ),
-                                            modifier = Modifier.fillMaxWidth()
+                                Box(modifier = Modifier.weight(1f)) {
+                                    if (draftNote.isEmpty()) {
+                                        Text(
+                                            text = "Buraya hızlı not veya hatırlatıcı bırak...",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colors.textMuted
                                         )
                                     }
-                                    if (draftNote.isNotBlank()) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(24.dp)
-                                                .clip(CircleShape)
-                                                .background(HnmPalette.AccentBlue)
-                                                .clickable {
+                                    BasicTextField(
+                                        value = draftNote,
+                                        onValueChange = { draftNote = it },
+                                        singleLine = true,
+                                        textStyle = MaterialTheme.typography.bodySmall.copy(
+                                            color = colors.textPrimary
+                                        ),
+                                        cursorBrush = SolidColor(colors.accentCyan),
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                        keyboardActions = KeyboardActions(
+                                            onDone = {
+                                                if (draftNote.isNotBlank()) {
                                                     onAddQuickNote(draftNote)
                                                     draftNote = ""
                                                     focusManager.clearFocus()
-                                                },
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Add,
-                                                contentDescription = "Ekle",
-                                                tint = Color.White,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                        }
-                                    }
+                                                }
+                                            }
+                                        ),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
                                 }
-
-                                quickNotes.take(4).forEach { note ->
-                                    Row(
+                                if (draftNote.isNotBlank()) {
+                                    Box(
                                         modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { onToggleQuickNote(note.id) }
-                                            .padding(vertical = 3.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            .size(24.dp)
+                                            .clip(CircleShape)
+                                            .background(HnmPalette.AccentBlue)
+                                            .clickable {
+                                                onAddQuickNote(draftNote)
+                                                draftNote = ""
+                                                focusManager.clearFocus()
+                                            },
+                                        contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            imageVector = if (note.isDone) {
-                                                Icons.Rounded.CheckCircle
-                                            } else {
-                                                Icons.Rounded.RadioButtonUnchecked
-                                            },
-                                            contentDescription = null,
-                                            tint = if (note.isDone) {
-                                                HnmPalette.SuccessGreen
-                                            } else {
-                                                HnmPalette.AccentCyan
-                                            },
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = note.text,
-                                            style = MaterialTheme.typography.bodySmall.copy(
-                                                textDecoration = if (note.isDone) {
-                                                    TextDecoration.LineThrough
-                                                } else {
-                                                    TextDecoration.None
-                                                }
-                                            ),
-                                            color = if (note.isDone) {
-                                                HnmPalette.TextMuted
-                                            } else {
-                                                colors.textPrimary
-                                            },
-                                            modifier = Modifier.weight(1f),
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Icon(
-                                            imageVector = Icons.Rounded.Close,
-                                            contentDescription = "Sil",
-                                            tint = HnmPalette.TextMuted,
-                                            modifier = Modifier
-                                                .size(16.dp)
-                                                .clickable { onDeleteQuickNote(note.id) }
+                                            imageVector = Icons.Rounded.Add,
+                                            contentDescription = "Ekle",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(15.dp)
                                         )
                                     }
+                                }
+                            }
+
+                            quickNotes.take(4).forEach { note ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onToggleQuickNote(note.id) }
+                                        .padding(vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (note.isDone) {
+                                            Icons.Rounded.CheckCircle
+                                        } else {
+                                            Icons.Rounded.RadioButtonUnchecked
+                                        },
+                                        contentDescription = null,
+                                        tint = if (note.isDone) {
+                                            HnmPalette.SuccessGreen
+                                        } else {
+                                            colors.accentCyan
+                                        },
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = note.text,
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            textDecoration = if (note.isDone) {
+                                                TextDecoration.LineThrough
+                                            } else {
+                                                TextDecoration.None
+                                            }
+                                        ),
+                                        color = if (note.isDone) {
+                                            colors.textMuted
+                                        } else {
+                                            colors.textPrimary
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = "Sil",
+                                        tint = colors.textMuted,
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clickable { onDeleteQuickNote(note.id) }
+                                    )
                                 }
                             }
                         }
                     }
 
-                    // Son Kullanılan / Önerilen Uygulamalar Kartı
+                    // Son kullanılan uygulamalar, ağır bir dış kart olmadan görünür.
                     if (suggestedApps.isNotEmpty()) {
                         item(key = "suggested_apps_card") {
-                            GlassSurface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = SquircleShape.Card,
-                                tone = GlassTone.CARD
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                HorizontalDivider(color = colors.divider)
+                                Text(
+                                    text = "Hızlı Geçiş",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
                                 ) {
-                                    Text(
-                                        text = "Hızlı Geçiş",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceEvenly
-                                    ) {
-                                        suggestedApps.take(if (compact) 3 else 4).forEach { app ->
-                                            AppIconTile(
-                                                app = app,
-                                                iconSize = if (compact) 44.dp else 52.dp,
-                                                showLabel = true,
-                                                onGlassSurface = true,
-                                                cachedIconProvider = cachedIconProvider,
-                                                loadIconSuspend = loadIconSuspend,
-                                                onClick = {
-                                                    onDismiss()
-                                                    onLaunchApp(app)
-                                                },
-                                                onLongClick = {}
-                                            )
-                                        }
+                                    suggestedApps.take(if (compact) 3 else 4).forEach { app ->
+                                        AppIconTile(
+                                            app = app,
+                                            iconSize = if (compact) 44.dp else 52.dp,
+                                            showLabel = true,
+                                            onGlassSurface = true,
+                                            cachedIconProvider = cachedIconProvider,
+                                            loadIconSuspend = loadIconSuspend,
+                                            onClick = {
+                                                onDismiss()
+                                                onLaunchApp(app)
+                                            },
+                                            onLongClick = {}
+                                        )
                                     }
                                 }
                             }
@@ -746,7 +731,7 @@ fun NotificationCenterOverlay(
                         Text(
                             text = "Ana Ekrana Dön",
                             style = MaterialTheme.typography.labelSmall,
-                            color = HnmPalette.TextMuted
+                            color = colors.textMuted
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Box(

@@ -5,7 +5,7 @@
 **iOS Simplicity Meets Android Freedom — Frosted-Glass 120 FPS Home Launcher**  
 **iOS Sadeliği, Android Özgürlüğüyle Buluştu — Buzlu Cam Dokulu 120 FPS Ana Ekran**
 
-[![Latest Release](https://img.shields.io/badge/release-v0.3.10-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
+[![Latest Release](https://img.shields.io/badge/release-v0.3.11-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
 [![CI & Secret Audit](https://img.shields.io/github/actions/workflow/status/ChiefVenzox/HNMUI/android-ci.yml?branch=main&style=for-the-badge&label=CI%20%26%20Security)](https://github.com/ChiefVenzox/HNMUI/actions)
 [![Android](https://img.shields.io/badge/Android-9.0%2B%20(API%2028--35)-30D158?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Offline First](https://img.shields.io/badge/Privacy-Zero%20Internet-10B981?style=for-the-badge)](SECURITY.md)
@@ -18,12 +18,12 @@
 ---
 
 > [!TIP]
-> ### 📦 Son Güncel APK / Latest APK (`v0.3.10`)
-> - **⬇️ HNMUI 0.3.10:** [**HNMUI-latest.apk İndir / Download**](releases/HNMUI-latest.apk) — simplifies the expanded Dynamic Island and prevents bottom app labels from overlapping Dock controls.
-> - **📌 Sürüm sabit / Versioned:** [**HNMUI-v0.3.10.apk İndir / Download**](releases/HNMUI-v0.3.10.apk)
-> - **📁 Önceki sürüm / Previous release (`v0.3.9`):** [**HNMUI-v0.3.9.apk**](releases/HNMUI-v0.3.9.apk)
+> ### 📦 Son Güncel APK / Latest APK (`v0.3.11`)
+> - **⬇️ HNMUI 0.3.11:** [**HNMUI-latest.apk İndir / Download**](releases/HNMUI-latest.apk) — gives the Notification Center cleaner, lighter sections and compact notification rows.
+> - **📌 Sürüm sabit / Versioned:** [**HNMUI-v0.3.11.apk İndir / Download**](releases/HNMUI-v0.3.11.apk)
+> - **📁 Önceki sürüm / Previous release (`v0.3.10`):** [**HNMUI-v0.3.10.apk**](releases/HNMUI-v0.3.10.apk)
 >
-> No release keystore is configured, so the 0.3.10 APK uses the same development signing key as 0.3.9 through 0.3.7. It can update those versions in place, but its signature differs from 0.3.6. Uninstalling 0.3.6 may erase app data. / Yayın anahtarı yapılandırılmadığından 0.3.10, 0.3.9–0.3.7 ile aynı geliştirme anahtarıyla imzalıdır; 0.3.6'nın üzerine doğrudan kurulamaz.
+> No release keystore is configured, so the 0.3.11 APK uses the same development signing key as 0.3.10 through 0.3.7. It can update those versions in place, but its signature differs from 0.3.6. Uninstalling 0.3.6 may erase app data. / Yayın anahtarı yapılandırılmadığından 0.3.11, 0.3.10–0.3.7 ile aynı geliştirme anahtarıyla imzalıdır; 0.3.6'nın üzerine doğrudan kurulamaz.
 
 ---
 
@@ -48,12 +48,12 @@
 - **Minimalist Customization Studio (`4×4` up to `7×7`):** Customize Home Screen grids up to **`7×7`**, expanded Folder grids from `3×3` up to **`7×7`**, folder cover mini-previews (`2×2` / `3×3`), Appearance Mode (`System` / `Light` / `Dark`), icon size, label visibility, glass opacity, and **Dock size (`75%–125%`) & icon capacity (`3–7` icons)**.
 - **Zero-Copy Live System Wallpaper & 3-Plane Navigation:** Today View (`Page 0` with Quick Notes, Optimizer card & Android `AppWidgetHost`), Paged Home Screen (`4×4`–`7×7`), and automatic **App Library (`Page N+1`)**.
 
-### 📦 Download & Installation (`v0.3.10`)
+### 📦 Download & Installation (`v0.3.11`)
 
-Download the latest 0.3.10 APK directly:
+Download the latest 0.3.11 APK directly:
 - **[Latest APK: `HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
-- **[Versioned APK (`v0.3.10`): `HNMUI-v0.3.10.apk`](releases/HNMUI-v0.3.10.apk)**
-- **[Previous release (`v0.3.9`): `HNMUI-v0.3.9.apk`](releases/HNMUI-v0.3.9.apk)**
+- **[Versioned APK (`v0.3.11`): `HNMUI-v0.3.11.apk`](releases/HNMUI-v0.3.11.apk)**
+- **[Previous release (`v0.3.10`): `HNMUI-v0.3.10.apk`](releases/HNMUI-v0.3.10.apk)**
 - After installing, tap **"Set as Default" / "Ayarla"** at the top of the Home Screen and select **HNMUI** as your Default Home App.
 
 ### 🏗️ Architecture & Build Variants
@@ -114,12 +114,12 @@ Requires **JDK 17+** and **Android SDK 35**.
 - **Sürükle-Bırak (Izgara + Klasör + Dock'a Ekle / Dock'tan Çıkar):** Herhangi bir ikona basılı tutup parmağınızı kaydırarak uygulamaları sayfalar arasında taşıyabilir, klasöre bırakabilir, **alt Dock'a sürükleyip sabitleyebilir** veya **Dock'tan sürükleyip ana ekrana çıkarabilirsiniz**.
 - **Dahili "HNM Ayarlar" Uygulaması:** Optimizer, pil sağlığı ve sıcaklığı (`°C`), ekran parlaklığı, görünüm modu, ses profilleri, depolama, RAM ve `7×7`'ye kadar ızgara/klasör ile Dock boyutu (`%75–%125`) özelleştirmelerini tek çatı altında sunar.
 
-### 📦 İndirme ve Kurulum (`v0.3.10`)
+### 📦 İndirme ve Kurulum (`v0.3.11`)
 
-Son güncel sürüm 0.3.10’u doğrudan indirebilirsiniz:
+Son güncel sürüm 0.3.11’i doğrudan indirebilirsiniz:
 - **[Son Güncel APK: `HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
-- **[Sürüm Sabit APK (`v0.3.10`): `HNMUI-v0.3.10.apk`](releases/HNMUI-v0.3.10.apk)**
-- **[Önceki sürüm (`v0.3.9`): `HNMUI-v0.3.9.apk`](releases/HNMUI-v0.3.9.apk)**
+- **[Sürüm Sabit APK (`v0.3.11`): `HNMUI-v0.3.11.apk`](releases/HNMUI-v0.3.11.apk)**
+- **[Önceki sürüm (`v0.3.10`): `HNMUI-v0.3.10.apk`](releases/HNMUI-v0.3.10.apk)**
 - Kurulumdan sonra ana ekranın üstündeki **"Ayarla"** çubuğuna dokunup varsayılan ana ekran uygulaması olarak **HNMUI**'yi seçmeniz yeterlidir.
 
 ### 🛠️ Kaynak Koddan Derleme
