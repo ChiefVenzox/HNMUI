@@ -791,6 +791,12 @@ class LauncherCoreTest {
                 device = "sweet"
             )
         )
+        assertFalse(
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.isRedmiNote10Hardware(
+                model = "SM-X900",
+                device = "gts9ultra"
+            )
+        )
 
         // 4 GB fiziksel LPDDR4X RAM kullanıcı alanına ~3.72 GB olarak yansır
         assertTrue(

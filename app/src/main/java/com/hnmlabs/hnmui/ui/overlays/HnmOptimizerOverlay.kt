@@ -638,7 +638,7 @@ private fun MemoryAnd60HzTab(
                     OptimizerSwitchRow(
                         icon = Icons.Rounded.DarkMode,
                         title = "Super AMOLED Saf Siyah Modu (#000000)",
-                        subtitle = "Redmi Note 10 AMOLED ekranında siyah pikselleri kapatarak pil ve GPU yükünü düşürür",
+                        subtitle = "AMOLED ekranlarda gerçek siyah görünüm ve daha düşük güç tüketimi sağlar",
                         checked = customization.amoledPitchBlackMode,
                         onCheckedChange = { enabled ->
                             onUpdateCustomization {
@@ -666,37 +666,39 @@ private fun MemoryAnd60HzTab(
                         }
                     )
 
-                    HorizontalDivider(thickness = 0.5.dp, color = colors.divider)
+                    if (snap?.isRedmiNote10 == true) {
+                        HorizontalDivider(thickness = 0.5.dp, color = colors.divider)
 
-                    // Tek dokunuşlu "Redmi Note 10 Ultra-Akıcı Minimal Kurulum" butonu
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(colors.surfaceSubtleFill)
-                            .border(0.8.dp, colors.subtleBorder, RoundedCornerShape(14.dp))
-                            .clickable {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onUpdateCustomization {
-                                    it.copy(
-                                        performanceProfile = HnmPerformanceProfile.MINIMAL_60HZ,
-                                        amoledPitchBlackMode = true,
-                                        themeMode = com.hnmlabs.hnmui.model.HnmThemeMode.DARK,
-                                        dynamicIslandEnabled = false,
-                                        folderPreviewColumns = 2
-                                    )
+                        // Cihaza özel ön ayar yalnızca doğrulanan Redmi Note 10 modellerinde görünür.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(colors.surfaceSubtleFill)
+                                .border(0.8.dp, colors.subtleBorder, RoundedCornerShape(14.dp))
+                                .clickable {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onUpdateCustomization {
+                                        it.copy(
+                                            performanceProfile = HnmPerformanceProfile.MINIMAL_60HZ,
+                                            amoledPitchBlackMode = true,
+                                            themeMode = com.hnmlabs.hnmui.model.HnmThemeMode.DARK,
+                                            dynamicIslandEnabled = false,
+                                            folderPreviewColumns = 2
+                                        )
+                                    }
+                                    statusBanner = "Redmi Note 10 (4GB / 60Hz AMOLED) Ultra-Minimal profil uygulandı!"
                                 }
-                                statusBanner = "Redmi Note 10 (4GB / 60Hz AMOLED) Ultra-Minimal profil uygulandı!"
-                            }
-                            .padding(horizontal = 14.dp, vertical = 11.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "✨ Redmi Note 10 (4GB / 60Hz) Önerilen Minimal Ayarları Uygula",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.accentCyan,
-                            fontWeight = FontWeight.Bold
-                        )
+                                .padding(horizontal = 14.dp, vertical = 11.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "✨ Redmi Note 10 (4GB / 60Hz) Önerilen Minimal Ayarları Uygula",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.accentCyan,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }

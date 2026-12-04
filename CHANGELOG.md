@@ -5,6 +5,13 @@ All notable changes to **HNMUI** are documented in this file.
 
 ---
 
+## [0.3.9] — 2026-12-05 (Device-specific Redmi preset / Redmi ön ayarını cihaza özel gösterme)
+
+- **TR:** "Redmi Note 10 önerilen minimal ayarları uygula" düğmesi yalnızca Redmi Note 10 olarak tanınan cihazlarda gösterilir. AMOLED saf siyah seçeneği diğer cihazlar için genel bir açıklama kullanır.
+- **EN:** The "Apply recommended Redmi Note 10 minimal settings" button appears only on devices identified as Redmi Note 10. The AMOLED pitch-black option uses generic wording on other devices.
+
+---
+
 ## [0.3.8] — 2026-12-04 (Status bar gesture mitigation / Durum çubuğu hareketi iyileştirmesi)
 
 - **TR:** Denetim veya Bildirim Merkezi açıkken sistem durum çubuğunun görünür kalmasına neden olan önbellek hatası giderildi. Geçici durum çubuğu açıldığında, uygulama odağı geri geldiğinde ve panel açıldığında gizleme yeniden uygulanır. Android'in ayrılmış sistem hareketleri ve One UI paneli normal bir ana ekran uygulaması tarafından tamamen engellenemez.
