@@ -18,7 +18,10 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -79,6 +82,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -104,6 +109,7 @@ import kotlinx.coroutines.withContext
  * One UI bildirim/kontrol ekranına ihtiyaç duymadan parlaklık, ses, el feneri,
  * döndürme kilidi, canlı Koyu/Açık görünüm geçişi, medya oynatıcı ve bağlantı kısayollarını yönetir.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ControlCenterOverlay(
     visible: Boolean,
@@ -240,28 +246,32 @@ fun ControlCenterOverlay(
             Modifier
         }
 
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(colors.controlCenterBackdrop)
                 .then(backdropTouchModifier)
         ) {
+            val tabletWidth = maxWidth >= 600.dp
+            val compactWidth = maxWidth < 380.dp
+            val sheetWidth = if (tabletWidth) (maxWidth * 0.8f).coerceIn(560.dp, 720.dp) else 460.dp
+            val circleSize = if (compactWidth) 48.dp else if (tabletWidth) 60.dp else 50.dp
             Column(
                 modifier = Modifier
+                    .widthIn(max = sheetWidth)
                     .fillMaxWidth()
-                    .widthIn(max = 460.dp)
-                    .align(Alignment.TopEnd)
+                    .align(if (tabletWidth) Alignment.TopCenter else Alignment.TopEnd)
                     .verticalScroll(rememberScrollState())
                     .hnmSafeTopPadding()
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 14.dp)
+                    .padding(horizontal = if (compactWidth) 12.dp else 20.dp, vertical = 14.dp)
                     .then(sheetAbsorbClickModifier),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Column {
                         Text(
@@ -341,14 +351,14 @@ fun ControlCenterOverlay(
                     GlassSurface(
                         modifier = Modifier
                             .weight(1f)
-                            .aspectRatio(1f),
+                            .aspectRatio(if (tabletWidth) 1.2f else 1f),
                         shape = SquircleShape.Card,
                         tone = GlassTone.ELEVATED_MODAL
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(14.dp),
+                                .padding(if (compactWidth) 10.dp else 14.dp),
                             verticalArrangement = Arrangement.SpaceEvenly
                         ) {
                             Row(
@@ -359,6 +369,7 @@ fun ControlCenterOverlay(
                                     icon = Icons.Rounded.AirplanemodeActive,
                                     active = connectivity.isAirplaneMode,
                                     activeColor = Color(0xFFF59E0B),
+                                    size = circleSize,
                                     onClick = {
                                         DeviceSystemController.openInternetMiniPanel(context)
                                     }
@@ -367,6 +378,7 @@ fun ControlCenterOverlay(
                                     icon = Icons.Rounded.CellTower,
                                     active = connectivity.isCellularConnected,
                                     activeColor = HnmPalette.SuccessGreen,
+                                    size = circleSize,
                                     onClick = {
                                         DeviceSystemController.openInternetMiniPanel(context)
                                     }
@@ -380,6 +392,7 @@ fun ControlCenterOverlay(
                                     icon = Icons.Rounded.Wifi,
                                     active = connectivity.isWifiConnected,
                                     activeColor = HnmPalette.AccentBlue,
+                                    size = circleSize,
                                     onClick = {
                                         DeviceSystemController.openInternetMiniPanel(context)
                                     }
@@ -388,6 +401,7 @@ fun ControlCenterOverlay(
                                     icon = Icons.Rounded.Bluetooth,
                                     active = connectivity.isBluetoothEnabled,
                                     activeColor = HnmPalette.AccentBlue,
+                                    size = circleSize,
                                     onClick = {
                                         DeviceSystemController.openBluetoothPanel(context)
                                     }
@@ -399,7 +413,7 @@ fun ControlCenterOverlay(
                     GlassSurface(
                         modifier = Modifier
                             .weight(1f)
-                            .aspectRatio(1f),
+                            .aspectRatio(if (tabletWidth) 1.2f else 1f),
                         shape = SquircleShape.Card,
                         tone = GlassTone.ELEVATED_MODAL
                     ) {
@@ -518,7 +532,7 @@ fun ControlCenterOverlay(
                             )
                             QuickToggleTile(
                                 icon = Icons.Rounded.ScreenLockPortrait,
-                                label = "Yön Kilidi",
+                                label = if (compactWidth) "Kilit" else "Yön Kilidi",
                                 active = isRotationLocked,
                                 modifier = Modifier.weight(1f),
                                 onClick = {
@@ -725,12 +739,13 @@ private fun ControlCircleButton(
     icon: ImageVector,
     active: Boolean,
     activeColor: Color,
+    size: androidx.compose.ui.unit.Dp,
     onClick: () -> Unit
 ) {
     val colors = HnmTheme.colors
     Box(
         modifier = Modifier
-            .size(54.dp)
+            .size(size)
             .clip(CircleShape)
             .background(if (active) activeColor else colors.controlInactiveFill)
             .clickable(onClick = onClick),
@@ -782,7 +797,9 @@ private fun QuickToggleTile(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = if (active && !colors.isDark) colors.accentBlue else colors.textPrimary,
-                maxLines = 1
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

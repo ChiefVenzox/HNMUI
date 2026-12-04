@@ -16,7 +16,10 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -111,6 +115,7 @@ import java.util.Locale
  * Play Protect güvenli mimariyle çalışır; canlı saat/tarih, ses modu, pil özeti,
  * aktif bildirim kartları, hızlı hatırlatıcılar ve Fener/Kamera kısayollarını sunar.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NotificationCenterOverlay(
     visible: Boolean,
@@ -199,6 +204,10 @@ fun NotificationCenterOverlay(
                 it.asciiPackage.contains("camera") || it.foldedLabel.contains("kamera")
             }
         }
+        val uniqueNotifications = remember(liveNotifications) {
+            liveNotifications.distinctBy { it.key }
+        }
+        val listState = rememberLazyListState()
 
         val coverBackdropBrush = remember(
             colors.coverSheetTop,
@@ -224,7 +233,7 @@ fun NotificationCenterOverlay(
                         dismissedInGesture = false
                     },
                     onVerticalDrag = { change, dragAmount ->
-                        if (!change.isConsumed && !dismissedInGesture) {
+                        if (!change.isConsumed && !dismissedInGesture && !listState.canScrollForward) {
                             upwardDragPx += dragAmount
                             if (upwardDragPx < -90f) {
                                 dismissedInGesture = true
@@ -239,29 +248,35 @@ fun NotificationCenterOverlay(
             Modifier
         }
 
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(coverBackdropBrush)
                 .then(dismissGestureModifier)
         ) {
-            Column(
+            val compact = maxWidth < 380.dp
+            LazyColumn(
                 modifier = Modifier
+                    .widthIn(max = if (maxWidth >= 600.dp) 720.dp else 580.dp)
                     .fillMaxSize()
-                    .widthIn(max = 580.dp)
                     .align(Alignment.TopCenter)
                     .hnmSafeTopPadding()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .navigationBarsPadding(),
+                state = listState,
+                contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
+                item(key = "cover_header") {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
 
                 // Üst sağ/sol geçiş hapları (Denetim Merkezi'ne hızlı geçiş & isteğe bağlı sistem çekmecesi)
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     GlassSurface(
                         shape = RoundedCornerShape(16.dp),
@@ -327,9 +342,9 @@ fun NotificationCenterOverlay(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Minimalist canlı durum kapsülleri (Pil & Ses Modu)
-                Row(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     GlassSurface(
                         shape = RoundedCornerShape(18.dp),
@@ -407,16 +422,10 @@ fun NotificationCenterOverlay(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
 
-                // Akış Listesi: Canlı Bildirim Kartları + Hatırlatıcılar + Hızlı Devam Et
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                // Başlık da listenin parçasıdır; kısa yatay ekranlarda içerik erişilebilir kalır.
                     if (liveNotifications.isNotEmpty()) {
                         item(key = "notif_header") {
                             Row(
@@ -438,7 +447,7 @@ fun NotificationCenterOverlay(
                             }
                         }
 
-                        items(liveNotifications.distinctBy { it.key }, key = { it.key }) { card ->
+                        items(uniqueNotifications, key = { it.key }) { card ->
                             val matchedApp = appByPackage[card.packageName]
                             GlassSurface(
                                 modifier = Modifier
@@ -686,10 +695,10 @@ fun NotificationCenterOverlay(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceEvenly
                                     ) {
-                                        suggestedApps.take(4).forEach { app ->
+                                        suggestedApps.take(if (compact) 3 else 4).forEach { app ->
                                             AppIconTile(
                                                 app = app,
-                                                iconSize = 52.dp,
+                                                iconSize = if (compact) 44.dp else 52.dp,
                                                 showLabel = true,
                                                 onGlassSurface = true,
                                                 cachedIconProvider = cachedIconProvider,
@@ -706,9 +715,8 @@ fun NotificationCenterOverlay(
                             }
                         }
                     }
-                }
-
                 // Alt iOS Cover Sheet Yuvarlak Fener + Kapatma Çubuğu + Kamera Düğmeleri
+                item(key = "cover_footer") {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -759,6 +767,7 @@ fun NotificationCenterOverlay(
                             if (cameraApp != null) onLaunchApp(cameraApp)
                         }
                     )
+                }
                 }
             }
         }

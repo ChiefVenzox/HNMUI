@@ -376,6 +376,7 @@ data class LauncherCustomizationSettings(
     val iconTintStyle: IconTintStyle = IconTintStyle.ORIGINAL,
     val iconAccentColorRgb: Long = 0xFF0A84FFL,
     val dynamicIslandEnabled: Boolean = true,
+    val showTodayPage: Boolean = true,
     val allowScreenRotation: Boolean = true,
     val tabletLandscapeColumns: Int = 6,
     val tabletLandscapeRows: Int = 4,

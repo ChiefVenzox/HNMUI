@@ -10,12 +10,43 @@ import com.hnmlabs.hnmui.model.AppCategory
 import com.hnmlabs.hnmui.model.AppComponentKey
 import com.hnmlabs.hnmui.model.AppItem
 import com.hnmlabs.hnmui.model.HomeGridItem
+import com.hnmlabs.hnmui.model.LauncherCustomizationSettings
+import com.hnmlabs.hnmui.ui.LauncherPageStructure
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LauncherCoreTest {
+
+    @Test
+    fun `today page can be removed without shifting home pages into the library`() {
+        val withToday = LauncherPageStructure(showTodayPage = true, homePages = 2)
+        assertEquals(1, withToday.primaryHomeIndex)
+        assertEquals(3, withToday.appLibraryIndex)
+        assertTrue(withToday.isHomePage(2))
+        assertEquals(1, withToday.homeIndex(2))
+
+        val withoutToday = LauncherPageStructure(showTodayPage = false, homePages = 2)
+        assertEquals(0, withoutToday.primaryHomeIndex)
+        assertEquals(2, withoutToday.appLibraryIndex)
+        assertEquals(3, withoutToday.totalPages)
+        assertTrue(withoutToday.isHomePage(0))
+        assertFalse(withoutToday.isHomePage(2))
+        assertEquals(1, withoutToday.homeIndex(1))
+    }
+
+    @Test
+    fun `existing saved settings keep today page visible by default`() {
+        val restored = Json.decodeFromString<LauncherCustomizationSettings>("{}")
+        assertTrue(restored.showTodayPage)
+
+        val hidden = LauncherCustomizationSettings(showTodayPage = false)
+        val saved = Json.encodeToString(hidden)
+        assertFalse(Json.decodeFromString<LauncherCustomizationSettings>(saved).showTodayPage)
+    }
 
     @Test
     fun `phone screen resolves to active 4x6 phone grid`() {

@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -235,25 +236,35 @@ fun LauncherScreen(
     }
 
     val homePageCount = state.homePages.size.coerceAtLeast(1)
-    val totalPages = 1 + homePageCount + 1
-    val primaryHomeIndex = 1
-    val appLibraryIndex = totalPages - 1
+    val showTodayPage = state.customization.showTodayPage
+    val pages = remember(showTodayPage, homePageCount) {
+        LauncherPageStructure(showTodayPage, homePageCount)
+    }
+    val primaryHomeIndex = pages.primaryHomeIndex
+    val appLibraryIndex = pages.appLibraryIndex
 
     val pagerState = rememberPagerState(
         initialPage = primaryHomeIndex,
-        pageCount = { totalPages }
+        pageCount = { pages.totalPages }
     )
+
+    LaunchedEffect(showTodayPage) {
+        // Bugün sayfası eklenip çıkarıldığında aynı sayfa numarası başka bir ana ekranı
+        // temsil eder. Kullanıcıyı her iki durumda da ilk ana ekrana götür.
+        pagerState.scrollToPage(primaryHomeIndex)
+    }
 
     LaunchedEffect(homePageCount) {
         dragController.prunePageBounds(homePageCount)
     }
 
     // Fiziksel/jest Home tuşu sinyali geldiğinde tüm panelleri kapatıp ana sayfaya yay animasyonuyla dön
+    val latestPrimaryHomeIndex by rememberUpdatedState(primaryHomeIndex)
     LaunchedEffect(viewModel) {
         viewModel.scrollToPrimaryHomeSignal.collect {
             dragController.cancelDrag()
             pagerState.animateScrollToPage(
-                page = primaryHomeIndex,
+                page = latestPrimaryHomeIndex,
                 animationSpec = HnmMotion.sheetSpring()
             )
         }
@@ -280,12 +291,12 @@ fun LauncherScreen(
         }
     }
 
-    val isOnHomeScreenPages by remember(homePageCount) {
-        derivedStateOf { pagerState.currentPage in 1..homePageCount }
+    val isOnHomeScreenPages by remember(pages) {
+        derivedStateOf { pages.isHomePage(pagerState.currentPage) }
     }
-    val currentHomePageZeroBased by remember(homePageCount) {
+    val currentHomePageZeroBased by remember(pages) {
         derivedStateOf {
-            (pagerState.currentPage - 1).coerceIn(0, (homePageCount - 1).coerceAtLeast(0))
+            pages.homeIndex(pagerState.currentPage)
         }
     }
 
@@ -348,7 +359,7 @@ fun LauncherScreen(
         if (dragController.isDragging && dragEdgeDirection != 0) {
             delay(480L)
             val targetPagerPage = (pagerState.currentPage + dragEdgeDirection)
-                .coerceIn(1, homePageCount)
+                .coerceIn(pages.primaryHomeIndex, pages.lastHomeIndex)
             if (targetPagerPage != pagerState.currentPage) {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 pagerState.animateScrollToPage(
@@ -357,7 +368,7 @@ fun LauncherScreen(
                 )
                 dragController.updateDragPosition(
                     rootPos = dragController.pointerInRoot,
-                    currentHomePageIndex = (targetPagerPage - 1).coerceAtLeast(0),
+                    currentHomePageIndex = pages.homeIndex(targetPagerPage),
                     homePages = state.homePages,
                     dockAppsCount = state.dockApps.size,
                     gridSpec = state.gridSpec
@@ -555,7 +566,7 @@ fun LauncherScreen(
                     // aynı anda RAM'de tutmak yerine yalnızca aktif sayfayı bellekte tut!
                     beyondViewportPageCount = if (minimal60Hz) 0 else 1,
                     userScrollEnabled = !anyOverlayOpen && !dragController.isDragging,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize().clipToBounds()
                 ) { pageIndex ->
                     Box(
                         modifier = Modifier
@@ -582,12 +593,12 @@ fun LauncherScreen(
                                     scaleX = pageScale
                                     scaleY = pageScale
                                     alpha = lerp(0.84f, 1f, 1f - clampedOffset)
-                                    translationX = rawOffset * (size.width * 0.08f)
+                                    translationX = 0f
                                 }
                             }
                     ) {
-                        when (pageIndex) {
-                            0 -> {
+                        when {
+                            showTodayPage && pageIndex == 0 -> {
                                 TodayViewPage(
                                     isDefaultLauncher = state.isDefaultLauncher,
                                     isNotificationAccessEnabled = state.isNotificationAccessEnabled,
@@ -615,7 +626,7 @@ fun LauncherScreen(
                                 )
                             }
 
-                            appLibraryIndex -> {
+                            pageIndex == appLibraryIndex -> {
                                 AppLibraryPage(
                                     groups = state.appLibraryGroups,
                                     allApps = state.allApps,
@@ -629,7 +640,7 @@ fun LauncherScreen(
 
                             else -> {
                                 val safeLastIdx = (state.homePages.size - 1).coerceAtLeast(0)
-                                val homeIdx = (pageIndex - 1).coerceIn(0, safeLastIdx)
+                                val homeIdx = pages.homeIndex(pageIndex).coerceAtMost(safeLastIdx)
                                 val homePage = state.homePages.getOrNull(homeIdx)
                                     ?: ResolvedHomePage(id = "page_empty", items = emptyList())
                                 HomeGridPage(

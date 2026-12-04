@@ -1363,6 +1363,21 @@ private fun CustomizationSubPage(
         }
 
         item {
+            SettingsGroupCard(title = "ANA EKRAN SAYFALARI") {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    SettingsToggleRow(
+                        title = "Bugün / Özet Sayfasını Göster",
+                        subtitle = "Ana ekranın solundaki pil, öneriler, notlar ve widget sayfası",
+                        checked = customization.showTodayPage,
+                        onCheckedChange = { show ->
+                            onUpdateCustomization { it.copy(showTodayPage = show) }
+                        }
+                    )
+                }
+            }
+        }
+
+        item {
             SettingsGroupCard(title = "HIZLI IZGARA PROFİLLERİ") {
                 Column(
                     modifier = Modifier.padding(14.dp),

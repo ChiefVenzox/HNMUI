@@ -4,23 +4,27 @@
 
 **iOS Sadeliği, Android Özgürlüğüyle Buluştu — Buzlu Cam Dokulu 120 FPS Ana Ekran**
 
-[![Son Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.3.6-0A84FF?style=for-the-badge)](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk)
+[![Güncel Test](https://img.shields.io/badge/test-v0.3.7-FFB74D?style=for-the-badge)](releases/HNMUI-v0.3.7-test.apk)
+[![Kararlı Sürüm](https://img.shields.io/badge/kararl%C4%B1-v0.3.6-0A84FF?style=for-the-badge)](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk)
 [![CI & Güvenlik](https://img.shields.io/github/actions/workflow/status/ChiefVenzox/HNMUI/android-ci.yml?branch=main&style=for-the-badge&label=CI%20%26%20G%C3%BCvenlik)](https://github.com/ChiefVenzox/HNMUI/actions)
 [![Gizlilik](https://img.shields.io/badge/Gizlilik-S%C4%B1f%C4%B1r%20%C4%B0nternet-10B981?style=for-the-badge)](SECURITY.md#türkçe)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-F59E0B?style=for-the-badge)](LICENSE)
 
-[**🇬🇧 English (`README.md`)**](README.md) · [**📚 Wiki**](docs/wiki/Home.md) · [**🔒 Güvenlik (`SECURITY.md`)**](SECURITY.md#türkçe) · [**📋 Sürüm Geçmişi**](CHANGELOG.md) · [**🤝 Katkı Rehberi**](CONTRIBUTING.md#türkçe) · [**⬇️ Doğrudan APK İndir (`v0.3.6`)**](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk)
+[**🇬🇧 English (`README.md`)**](README.md) · [**📚 Wiki**](docs/wiki/Home.md) · [**🔒 Güvenlik (`SECURITY.md`)**](SECURITY.md#türkçe) · [**📋 Sürüm Geçmişi**](CHANGELOG.md) · [**🤝 Katkı Rehberi**](CONTRIBUTING.md#türkçe) · [**⬇️ Güncel Test APK’sını İndir**](releases/HNMUI-v0.3.7-test.apk)
 
 </div>
 
 ---
 
 > [!TIP]
-> ### 📦 Doğrudan APK İndir (`v0.3.6`)
-> - **🚀 En Güncel Sürüm (Redmi Note 10 60Hz + 4GB RAM Minimal Motor & HNM Optimizer):** [**HNMUI-latest.apk İndir**](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk) *(3.1 MB, Play Protect Uyumlu)*
+> ### 📦 Doğrudan APK İndir (test `v0.3.7` / kararlı `v0.3.6`)
+> - **🧪 Güncel test APK’sı (`v0.3.7`; tablet/yatay panel düzeni, ekran kenarı düzeltmesi ve kapatılabilir Özet sayfası):** [**HNMUI-v0.3.7-test.apk İndir**](releases/HNMUI-v0.3.7-test.apk) *(58.0 MiB, 4 Aralık 2026)*
+> - **🚀 Kararlı sürüm (`v0.3.6`):** [**HNMUI-latest.apk İndir**](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk) *(3.1 MB)*
 > - **🌐 Sürüm Sabit GitHub Raw Bağlantısı (`v0.3.6`):** `https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-v0.3.6.apk` ([**Tıkla & İndir**](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-v0.3.6.apk))
-> - **🔗 Her Zaman Güncel GitHub Raw Bağlantısı:** `https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk`
+> - **🔗 Kararlı sürüm GitHub Raw bağlantısı:** `https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk`
 > - **📁 Depo İçi Konum:** [`releases/HNMUI-latest.apk`](releases/HNMUI-latest.apk) · [`releases/HNMUI-v0.3.6.apk`](releases/HNMUI-v0.3.6.apk)
+>
+> Test APK’sı farklı bir geliştirme anahtarıyla imzalıdır; `v0.3.6` üzerine doğrudan güncelleme olarak kurulamaz. Eski sürümü kaldırmak uygulama verilerini silebilir.
 
 ---
 
@@ -41,8 +45,9 @@
 
 ## 📦 İndirme ve Kurulum
 
-Play Protect uyumlu, optimize edilmiş en güncel APK dosyasını doğrudan indirebilirsiniz:
-- **[En Güncel APK (GitHub Raw): `HNMUI-latest.apk`](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk)**
+Güncel test APK’sını veya kararlı sürümü doğrudan indirebilirsiniz:
+- **[Güncel test APK’sı: `HNMUI-v0.3.7-test.apk`](releases/HNMUI-v0.3.7-test.apk)** — son arayüz düzeltmelerini içerir; imza farkı için yukarıdaki notu okuyun.
+- **[Kararlı sürüm APK (GitHub Raw): `HNMUI-latest.apk`](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-latest.apk)**
 - **[Sürüm Sabit APK (`v0.3.6`): `HNMUI-v0.3.6.apk`](https://github.com/ChiefVenzox/HNMUI/raw/main/releases/HNMUI-v0.3.6.apk)**
 - **[Doğrudan Depodan İndir: `releases/HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
 - Kurulumdan sonra ana ekranın üstündeki **"Ayarla"** çubuğuna dokunarak varsayılan ana ekran uygulaması olarak **HNMUI**'yi seçebilirsiniz.
