@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.hnmlabs.hnmui.core.formfactor.FormFactorPolicy
 import com.hnmlabs.hnmui.core.formfactor.LauncherFeatureFlags
 import com.hnmlabs.hnmui.core.formfactor.LauncherGridSpec
+import com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor
 import com.hnmlabs.hnmui.core.text.TurkishSearchNormalizer
 import com.hnmlabs.hnmui.data.AppCategoryClassifier
 import com.hnmlabs.hnmui.data.HomeLayoutRepository
@@ -16,6 +17,7 @@ import com.hnmlabs.hnmui.model.AppComponentKey
 import com.hnmlabs.hnmui.model.AppItem
 import com.hnmlabs.hnmui.model.AppLibraryGroup
 import com.hnmlabs.hnmui.model.AppShortcutItem
+import com.hnmlabs.hnmui.model.AudioEnhancerPreset
 import com.hnmlabs.hnmui.model.HomeGridItem
 import com.hnmlabs.hnmui.model.LauncherCustomizationSettings
 import com.hnmlabs.hnmui.model.LiveNotificationCard
@@ -25,6 +27,7 @@ import com.hnmlabs.hnmui.model.ResolvedHomePage
 import com.hnmlabs.hnmui.service.HnmNotificationListenerService
 import com.hnmlabs.hnmui.ui.drag.DragOrigin
 import com.hnmlabs.hnmui.ui.drag.HoverDropTarget
+import com.hnmlabs.hnmui.ui.overlays.OptimizerSectionTab
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -65,6 +68,8 @@ data class LauncherOverlayState(
     val isControlCenterOpen: Boolean = false,
     val isNotificationCenterOpen: Boolean = false,
     val isHnmSettingsOpen: Boolean = false,
+    val isHnmOptimizerOpen: Boolean = false,
+    val optimizerInitialTab: OptimizerSectionTab = OptimizerSectionTab.MEMORY_60HZ,
     val isEditMode: Boolean = false,
     val openFolderModal: ActiveFolderModal? = null,
     val quickMenu: ActiveQuickMenu? = null,
@@ -72,7 +77,7 @@ data class LauncherOverlayState(
     val isLandscape: Boolean = false,
     val screenWidthDp: Int = 392,
     val screenHeightDp: Int = 800,
-    val targetRefreshRateHz: Int = 120,
+    val targetRefreshRateHz: Int = 60,
     val isDefaultLauncher: Boolean = false,
     val isNotificationAccessEnabled: Boolean = false
 )
@@ -97,6 +102,9 @@ data class LauncherUiState(
     val isControlCenterOpen: Boolean,
     val isNotificationCenterOpen: Boolean,
     val isHnmSettingsOpen: Boolean,
+    val isHnmOptimizerOpen: Boolean,
+    val optimizerInitialTab: OptimizerSectionTab,
+    val isMinimal60HzActive: Boolean,
     val isEditMode: Boolean,
     val openFolderModal: ActiveFolderModal?,
     val quickMenu: ActiveQuickMenu?,
@@ -131,14 +139,8 @@ private data class ScreenConfiguration(
 
 /**
  * HNMUI tek yönlü durum yönetimi (UDF) ViewModel sınıfı.
- * Yüklü uygulamaları, canlı bildirim rozetlerini, 7x7'ye kadar özelleştirilebilir DataStore
- * düzenini, sürükle-bırak motorunu, Denetim Merkezi, Bildirim Merkezi ve HNM Ayarlar katmanlarını yönetir.
- *
- * v0.3.3 Performans Mimarisi:
- * Ağır ızgara/kategori çözümlemesi (workspaceFlow) ile hafif katman geçişleri (overlayState)
- * birbirinden tamamen ayrılmış ve Dispatchers.Default iş parçacığına taşınmıştır; böylece
- * Denetim Merkezi, Bildirim Merkezi, HNM Ayarlar veya Spotlight açılırken Main Thread'de
- * sıfır liste sıralaması ve sıfır normalizasyon çalışır.
+ * 4GB RAM & 60Hz performans profilini, aktif Ana Ekran + Dock öncelikli ikon önbelleğini
+ * ve uygulama içi HNM Optimizer & Hoparlör Stüdyosu katmanını yönetir.
  */
 class LauncherViewModel(
     private val appsRepository: InstalledAppsRepository,
@@ -154,6 +156,16 @@ class LauncherViewModel(
 
     private val defaultCustomization = LauncherCustomizationSettings()
     private val defaultGridSpec = FormFactorPolicy.resolve(392, featureFlags, defaultCustomization)
+
+    private val initialMinimal60Hz: Boolean = run {
+        val hw = appsRepository.hardwareMemoryProfile
+        DevicePerformanceAdvisor.shouldUseMinimal60HzEngine(
+            profile = defaultCustomization.performanceProfile,
+            totalRamGb = hw.totalRamGb,
+            refreshRateHz = 60,
+            isSystemLowRam = hw.isSystemLowRam
+        )
+    }
 
     private val screenConfigFlow = overlayState
         .map {
@@ -247,18 +259,24 @@ class LauncherViewModel(
 
         val dockApps = effectivePersisted.dock.mapNotNull { appById[it.stableId] }
         val resolvedFolders = ArrayList<ResolvedHomeItem.Folder>()
+        val priorityHomeIds = HashSet<String>(64)
+        dockApps.forEach { priorityHomeIds += it.key.stableId }
 
         val resolvedPages = effectivePersisted.pages.map { page ->
             val items = page.items.mapNotNull { gridItem ->
                 when (gridItem) {
                     is HomeGridItem.AppTile -> {
-                        appById[gridItem.key.stableId]?.let { ResolvedHomeItem.App(it) }
+                        appById[gridItem.key.stableId]?.let { app ->
+                            priorityHomeIds += app.key.stableId
+                            ResolvedHomeItem.App(app)
+                        }
                     }
                     is HomeGridItem.FolderTile -> {
                         val folderApps = gridItem.apps.mapNotNull { appById[it.stableId] }
                         if (folderApps.isEmpty()) {
                             null
                         } else {
+                            folderApps.take(9).forEach { priorityHomeIds += it.key.stableId }
                             ResolvedHomeItem.Folder(
                                 id = gridItem.id,
                                 title = gridItem.title,
@@ -271,6 +289,10 @@ class LauncherViewModel(
             }
             ResolvedHomePage(id = page.id, items = items)
         }.ifEmpty { listOf(ResolvedHomePage(id = "page_1", items = emptyList())) }
+
+        if (priorityHomeIds.isNotEmpty()) {
+            appsRepository.updatePriorityHomeKeys(priorityHomeIds)
+        }
 
         val libraryGroups = AppCategoryClassifier.buildAppLibraryGroups(
             apps = badgedApps,
@@ -341,6 +363,14 @@ class LauncherViewModel(
             }
         }
 
+        val hwMem = appsRepository.hardwareMemoryProfile
+        val minimal60Hz = DevicePerformanceAdvisor.shouldUseMinimal60HzEngine(
+            profile = workspace.customization.performanceProfile,
+            totalRamGb = hwMem.totalRamGb,
+            refreshRateHz = overlays.targetRefreshRateHz,
+            isSystemLowRam = hwMem.isSystemLowRam
+        )
+
         LauncherUiState(
             gridSpec = workspace.gridSpec,
             customization = workspace.customization,
@@ -360,6 +390,9 @@ class LauncherViewModel(
             isControlCenterOpen = overlays.isControlCenterOpen,
             isNotificationCenterOpen = overlays.isNotificationCenterOpen,
             isHnmSettingsOpen = overlays.isHnmSettingsOpen,
+            isHnmOptimizerOpen = overlays.isHnmOptimizerOpen,
+            optimizerInitialTab = overlays.optimizerInitialTab,
+            isMinimal60HzActive = minimal60Hz,
             isEditMode = overlays.isEditMode,
             openFolderModal = syncedFolderModal,
             quickMenu = overlays.quickMenu,
@@ -391,10 +424,13 @@ class LauncherViewModel(
                 isControlCenterOpen = false,
                 isNotificationCenterOpen = false,
                 isHnmSettingsOpen = false,
+                isHnmOptimizerOpen = false,
+                optimizerInitialTab = OptimizerSectionTab.MEMORY_60HZ,
+                isMinimal60HzActive = initialMinimal60Hz,
                 isEditMode = false,
                 openFolderModal = null,
                 quickMenu = null,
-                targetRefreshRateHz = 120,
+                targetRefreshRateHz = 60,
                 isDefaultLauncher = false,
                 isNotificationAccessEnabled = false
             )
@@ -431,6 +467,33 @@ class LauncherViewModel(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
             initialValue = defaultCustomization.accentTheme
+        )
+
+    val isMinimal60HzFlow: StateFlow<Boolean> = uiState
+        .map { it.isMinimal60HzActive }
+        .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = initialMinimal60Hz
+        )
+
+    val amoledPitchBlackFlow: StateFlow<Boolean> = uiState
+        .map { it.customization.amoledPitchBlackMode }
+        .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = defaultCustomization.amoledPitchBlackMode
+        )
+
+    val audioEnhancerPresetFlow: StateFlow<AudioEnhancerPreset> = uiState
+        .map { it.customization.audioEnhancerPreset }
+        .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = defaultCustomization.audioEnhancerPreset
         )
 
     fun setAccentTheme(theme: com.hnmlabs.hnmui.model.HnmAccentTheme) {
@@ -482,6 +545,15 @@ class LauncherViewModel(
         appsRepository.loadIconIfNeeded(key)
 
     fun launchApp(app: AppItem) {
+        if (app.key.stableId == InstalledAppsRepository.HNM_OPTIMIZER_KEY.stableId) {
+            openHnmOptimizer(OptimizerSectionTab.MEMORY_60HZ)
+            viewModelScope.launch(Dispatchers.IO) {
+                delay(350L)
+                layoutRepository.recordAppLaunch(app.key)
+            }
+            return
+        }
+
         val interceptSettings = uiState.value.customization.interceptSystemSettingsApp
         if (app.key.stableId == InstalledAppsRepository.HNM_SETTINGS_KEY.stableId ||
             (interceptSettings && app.key.packageName == "com.android.settings")
@@ -496,7 +568,6 @@ class LauncherViewModel(
 
         dismissAllOverlays()
         if (appsRepository.launchApp(app.key)) {
-            // Pencere geçiş animasyonu tamamlanana kadar bekleyip istatistiği arka planda yaz
             viewModelScope.launch(Dispatchers.IO) {
                 delay(450L)
                 layoutRepository.recordAppLaunch(app.key)
@@ -517,6 +588,7 @@ class LauncherViewModel(
                 isControlCenterOpen = false,
                 isNotificationCenterOpen = false,
                 isHnmSettingsOpen = false,
+                isHnmOptimizerOpen = false,
                 isEditMode = false,
                 openFolderModal = null,
                 quickMenu = null
@@ -539,6 +611,7 @@ class LauncherViewModel(
                 isNotificationCenterOpen = false,
                 isSpotlightOpen = false,
                 isHnmSettingsOpen = false,
+                isHnmOptimizerOpen = false,
                 isEditMode = false,
                 openFolderModal = null,
                 quickMenu = null
@@ -557,6 +630,7 @@ class LauncherViewModel(
                 isControlCenterOpen = false,
                 isSpotlightOpen = false,
                 isHnmSettingsOpen = false,
+                isHnmOptimizerOpen = false,
                 isEditMode = false,
                 openFolderModal = null,
                 quickMenu = null
@@ -580,6 +654,7 @@ class LauncherViewModel(
         overlayState.update {
             it.copy(
                 isHnmSettingsOpen = true,
+                isHnmOptimizerOpen = false,
                 isControlCenterOpen = false,
                 isNotificationCenterOpen = false,
                 isSpotlightOpen = false,
@@ -592,6 +667,26 @@ class LauncherViewModel(
 
     fun closeHnmSettings() {
         overlayState.update { it.copy(isHnmSettingsOpen = false) }
+    }
+
+    fun openHnmOptimizer(initialTab: OptimizerSectionTab = OptimizerSectionTab.MEMORY_60HZ) {
+        overlayState.update {
+            it.copy(
+                isHnmOptimizerOpen = true,
+                optimizerInitialTab = initialTab,
+                isHnmSettingsOpen = false,
+                isControlCenterOpen = false,
+                isNotificationCenterOpen = false,
+                isSpotlightOpen = false,
+                isEditMode = false,
+                openFolderModal = null,
+                quickMenu = null
+            )
+        }
+    }
+
+    fun closeHnmOptimizer() {
+        overlayState.update { it.copy(isHnmOptimizerOpen = false) }
     }
 
     fun updateCustomization(
@@ -713,7 +808,7 @@ class LauncherViewModel(
                 )
             )
         }
-        if (app.key.stableId == InstalledAppsRepository.HNM_SETTINGS_KEY.stableId) return
+        if (InstalledAppsRepository.isInternalHnmTile(app.key)) return
 
         viewModelScope.launch {
             val shortcuts = appsRepository.queryShortcutsForPackage(
@@ -807,6 +902,7 @@ class LauncherViewModel(
                 isControlCenterOpen = false,
                 isNotificationCenterOpen = false,
                 isHnmSettingsOpen = false,
+                isHnmOptimizerOpen = false,
                 isEditMode = false,
                 openFolderModal = null,
                 quickMenu = null

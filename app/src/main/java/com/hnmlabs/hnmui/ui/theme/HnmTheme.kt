@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -37,14 +38,19 @@ fun resolveIsDarkTheme(mode: HnmThemeMode, systemDark: Boolean): Boolean = when 
 }
 
 /**
- * Seçilen tasarım renk temasına (HnmAccentTheme) ve sistem Koyu/Açık moduna göre
- * temel renk jetonlarını dinamik olarak çözümler.
+ * Seçilen tasarım renk temasına (HnmAccentTheme), sistem Koyu/Açık moduna ve Super AMOLED
+ * saf siyah (amoledPitchBlack) tercihine göre temel renk jetonlarını çözümler.
  */
 fun resolveThemeColors(
     isDark: Boolean,
-    accentTheme: HnmAccentTheme = HnmAccentTheme.SAPPHIRE
+    accentTheme: HnmAccentTheme = HnmAccentTheme.SAPPHIRE,
+    amoledPitchBlack: Boolean = false
 ): HnmColors {
-    val base = if (isDark) DarkHnmColors else LightHnmColors
+    val base = when {
+        isDark && amoledPitchBlack -> AmoledDarkHnmColors
+        isDark -> DarkHnmColors
+        else -> LightHnmColors
+    }
     val prim = Color(accentTheme.primaryColorArgb)
     val sec = Color(accentTheme.secondaryColorArgb)
     return base.copy(
@@ -59,8 +65,8 @@ fun resolveThemeColors(
 }
 
 /**
- * HNMUI Koyu (Midnight Glass) ve Açık (Daylight Pearlescent Glass) modlarının tamamını
- * tek çatı altında toplayan anlamsal renk jetonları.
+ * HNMUI Koyu (Midnight Glass / AMOLED Obsidian) ve Açık (Daylight Pearlescent Glass) modlarının
+ * tamamını tek çatı altında toplayan anlamsal renk jetonları.
  */
 @Immutable
 data class HnmColors(
@@ -145,6 +151,36 @@ val DarkHnmColors = HnmColors(
     badgeRed = Color(0xFFFF3B30)
 )
 
+/**
+ * Redmi Note 10 (Super AMOLED) gibi panellerde pikselleri tamamen kapatarak hem güç tüketimini
+ * hem de GPU alfa birleştirme (overdraw) yükünü minimuma indiren Saf Siyah (AMOLED) paleti.
+ */
+val AmoledDarkHnmColors = DarkHnmColors.copy(
+    glassDockFillTop = Color(0xB80A0F1A),
+    glassDockFillBottom = Color(0xCC04070D),
+    glassCardFillTop = Color(0xCC090D16),
+    glassCardFillBottom = Color(0xD904060B),
+    glassModalFillTop = Color(0xF5080C14),
+    glassModalFillBottom = Color(0xFA020408),
+    glassPillFillTop = Color(0xCC111827),
+    glassPillFillBottom = Color(0xD9090D16),
+    specularHighlight = Color(0x38FFFFFF),
+    subtleBorder = Color(0x22FFFFFF),
+    glassRimBottom = Color(0x14FFFFFF),
+    scrimOverlay = Color(0xD6000000),
+    controlCenterBackdrop = Color(0xEB000000),
+    coverSheetTop = Color(0xF0000000),
+    coverSheetMiddle = Color(0xF5020409),
+    coverSheetBottom = Color(0xFC000000),
+    settingsBackdropTop = Color(0xFF000000),
+    settingsBackdropBottom = Color(0xFF020408),
+    wallpaperScrimTop = Color(0x30000000),
+    wallpaperScrimMid = Color(0x08000000),
+    wallpaperScrimBottom = Color(0x42000000),
+    surfaceSubtleFill = Color(0x1AFFFFFF),
+    controlInactiveFill = Color(0x22FFFFFF)
+)
+
 val LightHnmColors = HnmColors(
     isDark = false,
     glassDockFillTop = Color(0xD6FFFFFF),
@@ -197,7 +233,6 @@ object HnmTheme {
 
 /**
  * Geriye dönük ve canlı tema uyumlu anlamsal renk erişim köprüsü.
- * Tüm özellikleri LocalHnmColors üzerinden okur; böylece Açık <-> Koyu geçişinde otomatik canlanır.
  */
 object HnmPalette {
     val GlassSurfacePrimary: Color
@@ -231,14 +266,16 @@ object HnmPalette {
         @Composable @ReadOnlyComposable get() = LocalHnmColors.current.scrimOverlay
 }
 
-/**
- * Açık renkli duvar kağıtlarında bile ana ekran uygulama etiketlerinin net okunabilmesi için
- * hafif optik gölge içeren tipografi stili.
- */
 val WallpaperLabelShadow = Shadow(
     color = Color(0x99000000),
     offset = Offset(0f, 1.5f),
     blurRadius = 4f
+)
+
+val MinimalWallpaperLabelShadow = Shadow(
+    color = Color(0xAD000000),
+    offset = Offset(0f, 1f),
+    blurRadius = 2f
 )
 
 @Composable
@@ -258,133 +295,156 @@ private fun animateThemeToken(target: Color, label: String): Color {
 fun HnmLauncherTheme(
     themeMode: HnmThemeMode = HnmThemeMode.SYSTEM,
     accentTheme: HnmAccentTheme = HnmAccentTheme.SAPPHIRE,
+    minimal60HzMode: Boolean = false,
+    amoledPitchBlack: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val isDark = resolveIsDarkTheme(mode = themeMode, systemDark = isSystemInDarkTheme())
-    val target = resolveThemeColors(isDark = isDark, accentTheme = accentTheme)
+    val systemDark = isSystemInDarkTheme()
+    val isDark = resolveIsDarkTheme(mode = themeMode, systemDark = systemDark)
+    val target = remember(isDark, accentTheme, amoledPitchBlack) {
+        resolveThemeColors(
+            isDark = isDark,
+            accentTheme = accentTheme,
+            amoledPitchBlack = amoledPitchBlack
+        )
+    }
 
-    val animatedColors = HnmColors(
-        isDark = isDark,
-        glassDockFillTop = animateThemeToken(target.glassDockFillTop, "glassDockTop"),
-        glassDockFillBottom = animateThemeToken(target.glassDockFillBottom, "glassDockBottom"),
-        glassCardFillTop = animateThemeToken(target.glassCardFillTop, "glassCardTop"),
-        glassCardFillBottom = animateThemeToken(target.glassCardFillBottom, "glassCardBottom"),
-        glassModalFillTop = animateThemeToken(target.glassModalFillTop, "glassModalTop"),
-        glassModalFillBottom = animateThemeToken(target.glassModalFillBottom, "glassModalBottom"),
-        glassPillFillTop = animateThemeToken(target.glassPillFillTop, "glassPillTop"),
-        glassPillFillBottom = animateThemeToken(target.glassPillFillBottom, "glassPillBottom"),
-        specularHighlight = animateThemeToken(target.specularHighlight, "specularHighlight"),
-        subtleBorder = animateThemeToken(target.subtleBorder, "subtleBorder"),
-        glassRimBottom = animateThemeToken(target.glassRimBottom, "glassRimBottom"),
-        scrimOverlay = animateThemeToken(target.scrimOverlay, "scrimOverlay"),
-        controlCenterBackdrop = animateThemeToken(target.controlCenterBackdrop, "ccBackdrop"),
-        coverSheetTop = animateThemeToken(target.coverSheetTop, "coverSheetTop"),
-        coverSheetMiddle = animateThemeToken(target.coverSheetMiddle, "coverSheetMiddle"),
-        coverSheetBottom = animateThemeToken(target.coverSheetBottom, "coverSheetBottom"),
-        settingsBackdropTop = animateThemeToken(target.settingsBackdropTop, "settingsTop"),
-        settingsBackdropBottom = animateThemeToken(target.settingsBackdropBottom, "settingsBottom"),
-        wallpaperScrimTop = animateThemeToken(target.wallpaperScrimTop, "wallScrimTop"),
-        wallpaperScrimMid = animateThemeToken(target.wallpaperScrimMid, "wallScrimMid"),
-        wallpaperScrimBottom = animateThemeToken(target.wallpaperScrimBottom, "wallScrimBottom"),
-        surfaceSubtleFill = animateThemeToken(target.surfaceSubtleFill, "surfaceSubtleFill"),
-        controlInactiveFill = animateThemeToken(target.controlInactiveFill, "controlInactive"),
-        sliderTrackInactive = animateThemeToken(target.sliderTrackInactive, "sliderTrackInactive"),
-        verticalSliderFill = animateThemeToken(target.verticalSliderFill, "verticalSliderFill"),
-        verticalSliderIconActive = animateThemeToken(target.verticalSliderIconActive, "vSliderIconActive"),
-        verticalSliderIconIdle = animateThemeToken(target.verticalSliderIconIdle, "vSliderIconIdle"),
-        divider = animateThemeToken(target.divider, "divider"),
-        textPrimary = animateThemeToken(target.textPrimary, "textPrimary"),
-        textSecondary = animateThemeToken(target.textSecondary, "textSecondary"),
-        textMuted = animateThemeToken(target.textMuted, "textMuted"),
-        onWallpaperPrimary = target.onWallpaperPrimary,
-        onWallpaperSecondary = target.onWallpaperSecondary,
-        accentBlue = animateThemeToken(target.accentBlue, "accentBlue"),
-        accentCyan = animateThemeToken(target.accentCyan, "accentCyan"),
-        successGreen = animateThemeToken(target.successGreen, "successGreen"),
-        badgeRed = target.badgeRed
-    )
+    SideEffect {
+        HnmMotion.preferSnappy60Hz = minimal60HzMode
+    }
+
+    // KRİTİK 60Hz / 4GB OPTİMİZASYONU:
+    // Minimal 60Hz modda 35 ayrı Animatable<Color> tahsis edip tema değişiminde tüm ağacı
+    // kare başına yeniden derlemek (recomposition) yerine doğrudan sıfır-maliyetli renk jetonu sun!
+    val resolvedColors = if (minimal60HzMode) {
+        target
+    } else {
+        HnmColors(
+            isDark = isDark,
+            glassDockFillTop = animateThemeToken(target.glassDockFillTop, "glassDockTop"),
+            glassDockFillBottom = animateThemeToken(target.glassDockFillBottom, "glassDockBottom"),
+            glassCardFillTop = animateThemeToken(target.glassCardFillTop, "glassCardTop"),
+            glassCardFillBottom = animateThemeToken(target.glassCardFillBottom, "glassCardBottom"),
+            glassModalFillTop = animateThemeToken(target.glassModalFillTop, "glassModalTop"),
+            glassModalFillBottom = animateThemeToken(target.glassModalFillBottom, "glassModalBottom"),
+            glassPillFillTop = animateThemeToken(target.glassPillFillTop, "glassPillTop"),
+            glassPillFillBottom = animateThemeToken(target.glassPillFillBottom, "glassPillBottom"),
+            specularHighlight = animateThemeToken(target.specularHighlight, "specularHighlight"),
+            subtleBorder = animateThemeToken(target.subtleBorder, "subtleBorder"),
+            glassRimBottom = animateThemeToken(target.glassRimBottom, "glassRimBottom"),
+            scrimOverlay = animateThemeToken(target.scrimOverlay, "scrimOverlay"),
+            controlCenterBackdrop = animateThemeToken(target.controlCenterBackdrop, "ccBackdrop"),
+            coverSheetTop = animateThemeToken(target.coverSheetTop, "coverSheetTop"),
+            coverSheetMiddle = animateThemeToken(target.coverSheetMiddle, "coverSheetMiddle"),
+            coverSheetBottom = animateThemeToken(target.coverSheetBottom, "coverSheetBottom"),
+            settingsBackdropTop = animateThemeToken(target.settingsBackdropTop, "settingsTop"),
+            settingsBackdropBottom = animateThemeToken(target.settingsBackdropBottom, "settingsBottom"),
+            wallpaperScrimTop = animateThemeToken(target.wallpaperScrimTop, "wallScrimTop"),
+            wallpaperScrimMid = animateThemeToken(target.wallpaperScrimMid, "wallScrimMid"),
+            wallpaperScrimBottom = animateThemeToken(target.wallpaperScrimBottom, "wallScrimBottom"),
+            surfaceSubtleFill = animateThemeToken(target.surfaceSubtleFill, "surfaceSubtleFill"),
+            controlInactiveFill = animateThemeToken(target.controlInactiveFill, "controlInactive"),
+            sliderTrackInactive = animateThemeToken(target.sliderTrackInactive, "sliderTrackInactive"),
+            verticalSliderFill = animateThemeToken(target.verticalSliderFill, "verticalSliderFill"),
+            verticalSliderIconActive = animateThemeToken(target.verticalSliderIconActive, "vSliderIconActive"),
+            verticalSliderIconIdle = animateThemeToken(target.verticalSliderIconIdle, "vSliderIconIdle"),
+            divider = animateThemeToken(target.divider, "divider"),
+            textPrimary = animateThemeToken(target.textPrimary, "textPrimary"),
+            textSecondary = animateThemeToken(target.textSecondary, "textSecondary"),
+            textMuted = animateThemeToken(target.textMuted, "textMuted"),
+            onWallpaperPrimary = target.onWallpaperPrimary,
+            onWallpaperSecondary = target.onWallpaperSecondary,
+            accentBlue = animateThemeToken(target.accentBlue, "accentBlue"),
+            accentCyan = animateThemeToken(target.accentCyan, "accentCyan"),
+            successGreen = animateThemeToken(target.successGreen, "successGreen"),
+            badgeRed = target.badgeRed
+        )
+    }
 
     val colorScheme = remember(
         isDark,
-        animatedColors.accentBlue,
-        animatedColors.accentCyan,
-        animatedColors.glassCardFillTop,
-        animatedColors.textPrimary
+        resolvedColors.accentBlue,
+        resolvedColors.accentCyan,
+        resolvedColors.glassCardFillTop,
+        resolvedColors.textPrimary
     ) {
         if (isDark) {
             darkColorScheme(
-                primary = animatedColors.accentBlue,
-                secondary = animatedColors.accentCyan,
+                primary = resolvedColors.accentBlue,
+                secondary = resolvedColors.accentCyan,
                 background = Color.Transparent,
-                surface = animatedColors.glassCardFillTop,
+                surface = resolvedColors.glassCardFillTop,
                 onPrimary = Color.White,
-                onBackground = animatedColors.textPrimary,
-                onSurface = animatedColors.textPrimary,
-                error = animatedColors.badgeRed
+                onBackground = resolvedColors.textPrimary,
+                onSurface = resolvedColors.textPrimary,
+                error = resolvedColors.badgeRed
             )
         } else {
             lightColorScheme(
-                primary = animatedColors.accentBlue,
-                secondary = animatedColors.accentCyan,
+                primary = resolvedColors.accentBlue,
+                secondary = resolvedColors.accentCyan,
                 background = Color.Transparent,
-                surface = animatedColors.glassCardFillTop,
+                surface = resolvedColors.glassCardFillTop,
                 onPrimary = Color.White,
-                onBackground = animatedColors.textPrimary,
-                onSurface = animatedColors.textPrimary,
-                error = animatedColors.badgeRed
+                onBackground = resolvedColors.textPrimary,
+                onSurface = resolvedColors.textPrimary,
+                error = resolvedColors.badgeRed
             )
         }
     }
 
-    val typography = remember(animatedColors.textPrimary, animatedColors.textSecondary) {
+    val typography = remember(resolvedColors.textPrimary, resolvedColors.textSecondary) {
         Typography(
             headlineLarge = TextStyle(
-                fontSize = 32.sp,
+                fontSize = 31.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.6).sp,
-                color = animatedColors.textPrimary
+                color = resolvedColors.textPrimary
             ),
             titleLarge = TextStyle(
-                fontSize = 22.sp,
+                fontSize = 21.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.3).sp,
-                color = animatedColors.textPrimary
+                color = resolvedColors.textPrimary
             ),
             titleMedium = TextStyle(
-                fontSize = 16.sp,
+                fontSize = 15.5.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = animatedColors.textPrimary
+                color = resolvedColors.textPrimary
             ),
             titleSmall = TextStyle(
-                fontSize = 14.sp,
+                fontSize = 13.5.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = animatedColors.textPrimary
+                color = resolvedColors.textPrimary
             ),
             bodyMedium = TextStyle(
-                fontSize = 14.sp,
+                fontSize = 13.5.sp,
                 fontWeight = FontWeight.Normal,
-                color = animatedColors.textSecondary
+                color = resolvedColors.textSecondary
             ),
             bodySmall = TextStyle(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal,
-                color = animatedColors.textSecondary
+                color = resolvedColors.textSecondary
             ),
             labelMedium = TextStyle(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.sp,
-                color = animatedColors.textPrimary
+                color = resolvedColors.textPrimary
             ),
             labelSmall = TextStyle(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = animatedColors.textPrimary
+                color = resolvedColors.textPrimary
             )
         )
     }
 
-    CompositionLocalProvider(LocalHnmColors provides animatedColors) {
+    CompositionLocalProvider(
+        LocalHnmColors provides resolvedColors,
+        LocalMinimal60HzMode provides minimal60HzMode
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
@@ -392,4 +452,3 @@ fun HnmLauncherTheme(
         )
     }
 }
-

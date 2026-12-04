@@ -113,7 +113,8 @@ fun ControlCenterOverlay(
     onOpenNotificationCenter: () -> Unit,
     onOpenHnmSettings: () -> Unit,
     onLaunchApp: (AppItem) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onOpenOptimizer: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -138,17 +139,6 @@ fun ControlCenterOverlay(
     var ringerMode by remember { mutableIntStateOf(AudioManager.RINGER_MODE_NORMAL) }
     var isRotationLocked by remember { mutableStateOf(false) }
     val isTorchOn by DeviceSystemController.isTorchEnabled.collectAsStateWithLifecycle()
-
-    val calculatorApp = remember(allApps) {
-        allApps.firstOrNull {
-            it.asciiPackage.contains("calc") || it.foldedLabel.contains("hesap")
-        }
-    }
-    val cameraApp = remember(allApps) {
-        allApps.firstOrNull {
-            it.asciiPackage.contains("camera") || it.foldedLabel.contains("kamera")
-        }
-    }
 
     suspend fun refreshSystemState() {
         DeviceSystemController.ensureTorchObserver(context)
@@ -202,6 +192,12 @@ fun ControlCenterOverlay(
             ) +
             scaleOut(targetScale = 0.96f, animationSpec = HnmMotion.sheetSpring())
     ) {
+        val cameraApp = remember(allApps) {
+            allApps.firstOrNull {
+                it.asciiPackage.contains("camera") || it.foldedLabel.contains("kamera")
+            }
+        }
+
         // Kapanış animasyonu sürerken dokunma olaylarını anında serbest bırak (tekrar açılışta 0 takılma!)
         val backdropTouchModifier = if (visible) {
             Modifier
@@ -282,26 +278,57 @@ fun ControlCenterOverlay(
                                 .clickable { onOpenNotificationCenter() }
                         )
                     }
-                    GlassSurface(
-                        shape = RoundedCornerShape(16.dp),
-                        tone = GlassTone.PILL,
-                        modifier = Modifier.clickable {
-                            onDismiss()
-                            onOpenHnmSettings()
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (onOpenOptimizer != null) {
+                            GlassSurface(
+                                shape = RoundedCornerShape(16.dp),
+                                tone = GlassTone.PILL,
+                                modifier = Modifier.clickable {
+                                    onDismiss()
+                                    onOpenOptimizer()
+                                }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(7.dp)
+                                            .clip(CircleShape)
+                                            .background(colors.successGreen)
+                                    )
+                                    Text(
+                                        text = "Optimizer",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textPrimary
+                                    )
+                                }
+                            }
                         }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+
+                        GlassSurface(
+                            shape = RoundedCornerShape(16.dp),
+                            tone = GlassTone.PILL,
+                            modifier = Modifier.clickable {
+                                onDismiss()
+                                onOpenHnmSettings()
+                            }
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Settings,
-                                contentDescription = "Ayarlar",
-                                tint = colors.textPrimary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(text = "Ayarlar", style = MaterialTheme.typography.labelSmall)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = "Ayarlar",
+                                    tint = colors.textPrimary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(text = "Ayarlar", style = MaterialTheme.typography.labelSmall)
+                            }
                         }
                     }
                 }

@@ -183,27 +183,9 @@ fun HnmSettingsOverlay(
     onUpdateCustomization: ((LauncherCustomizationSettings) -> LauncherCustomizationSettings) -> Unit,
     onRequestDefaultLauncher: () -> Unit,
     onLaunchApp: (AppItem) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onOpenOptimizer: ((OptimizerSectionTab) -> Unit)? = null
 ) {
-    val colors = HnmTheme.colors
-    var currentRoute by remember { mutableStateOf(SettingsRoute.ROOT) }
-    var searchQuery by remember { mutableStateOf("") }
-
-    LaunchedEffect(visible) {
-        if (!visible) {
-            currentRoute = SettingsRoute.ROOT
-            searchQuery = ""
-        }
-    }
-
-    BackHandler(enabled = visible) {
-        if (currentRoute != SettingsRoute.ROOT) {
-            currentRoute = SettingsRoute.ROOT
-        } else {
-            onDismiss()
-        }
-    }
-
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(animationSpec = HnmMotion.sheetSpring()) +
@@ -217,6 +199,18 @@ fun HnmSettingsOverlay(
                 animationSpec = HnmMotion.sheetOffsetSpring()
             )
     ) {
+        val colors = HnmTheme.colors
+        var currentRoute by remember { mutableStateOf(SettingsRoute.ROOT) }
+        var searchQuery by remember { mutableStateOf("") }
+
+        BackHandler(enabled = visible) {
+            if (currentRoute != SettingsRoute.ROOT) {
+                currentRoute = SettingsRoute.ROOT
+            } else {
+                onDismiss()
+            }
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -235,94 +229,101 @@ fun HnmSettingsOverlay(
                     .widthIn(max = 760.dp)
             ) {
                 AnimatedContent(
-                targetState = currentRoute,
-                transitionSpec = {
-                    if (targetState != SettingsRoute.ROOT) {
-                        (slideInHorizontally(animationSpec = HnmMotion.sheetOffsetSpring()) { it / 3 } +
-                            fadeIn(animationSpec = HnmMotion.sheetSpring())) togetherWith
-                            (slideOutHorizontally(animationSpec = HnmMotion.sheetOffsetSpring()) { -it / 5 } +
-                                fadeOut(animationSpec = HnmMotion.sheetSpring()))
-                    } else {
-                        (slideInHorizontally(animationSpec = HnmMotion.sheetOffsetSpring()) { -it / 5 } +
-                            fadeIn(animationSpec = HnmMotion.sheetSpring())) togetherWith
-                            (slideOutHorizontally(animationSpec = HnmMotion.sheetOffsetSpring()) { it / 3 } +
-                                fadeOut(animationSpec = HnmMotion.sheetSpring()))
+                    targetState = currentRoute,
+                    transitionSpec = {
+                        if (targetState != SettingsRoute.ROOT) {
+                            (slideInHorizontally(animationSpec = HnmMotion.sheetOffsetSpring()) { it / 3 } +
+                                fadeIn(animationSpec = HnmMotion.sheetSpring())) togetherWith
+                                (slideOutHorizontally(animationSpec = HnmMotion.sheetOffsetSpring()) { -it / 5 } +
+                                    fadeOut(animationSpec = HnmMotion.sheetSpring()))
+                        } else {
+                            (slideInHorizontally(animationSpec = HnmMotion.sheetOffsetSpring()) { -it / 5 } +
+                                fadeIn(animationSpec = HnmMotion.sheetSpring())) togetherWith
+                                (slideOutHorizontally(animationSpec = HnmMotion.sheetOffsetSpring()) { it / 3 } +
+                                    fadeOut(animationSpec = HnmMotion.sheetSpring()))
+                        }
+                    },
+                    label = "settingsRouteTransition"
+                ) { route ->
+                    when (route) {
+                        SettingsRoute.ROOT -> SettingsRootPage(
+                            customization = customization,
+                            isDefaultLauncher = isDefaultLauncher,
+                            targetRefreshRateHz = targetRefreshRateHz,
+                            installedAppCount = allApps.size,
+                            searchQuery = searchQuery,
+                            onSearchQueryChange = { searchQuery = it },
+                            onNavigate = { currentRoute = it },
+                            onOpenOptimizer = onOpenOptimizer,
+                            onClose = onDismiss
+                        )
+
+                        SettingsRoute.CUSTOMIZATION -> CustomizationSubPage(
+                            customization = customization,
+                            isDefaultLauncher = isDefaultLauncher,
+                            onUpdateCustomization = onUpdateCustomization,
+                            onRequestDefaultLauncher = onRequestDefaultLauncher,
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
+
+                        SettingsRoute.THEMES -> ThemesSubPage(
+                            customization = customization,
+                            onUpdateCustomization = onUpdateCustomization,
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
+
+                        SettingsRoute.CONNECTIVITY -> ConnectivitySubPage(
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
+
+                        SettingsRoute.DISPLAY_BRIGHTNESS -> DisplayBrightnessSubPage(
+                            customization = customization,
+                            targetRefreshRateHz = targetRefreshRateHz,
+                            onUpdateCustomization = onUpdateCustomization,
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
+
+                        SettingsRoute.SOUND_HAPTICS -> SoundHapticsSubPage(
+                            customization = customization,
+                            onUpdateCustomization = onUpdateCustomization,
+                            onOpenAudioOptimizer = onOpenOptimizer?.let { open ->
+                                {
+                                    onDismiss()
+                                    open(OptimizerSectionTab.AUDIO_SPEAKER)
+                                }
+                            },
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
+
+                        SettingsRoute.BATTERY -> BatterySubPage(
+                            targetRefreshRateHz = targetRefreshRateHz,
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
+
+                        SettingsRoute.STORAGE -> StorageSubPage(
+                            allApps = allApps,
+                            cachedIconProvider = cachedIconProvider,
+                            loadIconSuspend = loadIconSuspend,
+                            onLaunchApp = onLaunchApp,
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
+
+                        SettingsRoute.APPS -> AppsManagerSubPage(
+                            allApps = allApps,
+                            cachedIconProvider = cachedIconProvider,
+                            loadIconSuspend = loadIconSuspend,
+                            onLaunchApp = onLaunchApp,
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
+
+                        SettingsRoute.GENERAL_ABOUT -> GeneralAboutSubPage(
+                            customization = customization,
+                            targetRefreshRateHz = targetRefreshRateHz,
+                            onUpdateCustomization = onUpdateCustomization,
+                            onBack = { currentRoute = SettingsRoute.ROOT }
+                        )
                     }
-                },
-                label = "settingsRouteTransition"
-            ) { route ->
-                when (route) {
-                    SettingsRoute.ROOT -> SettingsRootPage(
-                        customization = customization,
-                        isDefaultLauncher = isDefaultLauncher,
-                        targetRefreshRateHz = targetRefreshRateHz,
-                        installedAppCount = allApps.size,
-                        searchQuery = searchQuery,
-                        onSearchQueryChange = { searchQuery = it },
-                        onNavigate = { currentRoute = it },
-                        onClose = onDismiss
-                    )
-
-                    SettingsRoute.CUSTOMIZATION -> CustomizationSubPage(
-                        customization = customization,
-                        isDefaultLauncher = isDefaultLauncher,
-                        onUpdateCustomization = onUpdateCustomization,
-                        onRequestDefaultLauncher = onRequestDefaultLauncher,
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
-
-                    SettingsRoute.THEMES -> ThemesSubPage(
-                        customization = customization,
-                        onUpdateCustomization = onUpdateCustomization,
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
-
-                    SettingsRoute.CONNECTIVITY -> ConnectivitySubPage(
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
-
-                    SettingsRoute.DISPLAY_BRIGHTNESS -> DisplayBrightnessSubPage(
-                        customization = customization,
-                        targetRefreshRateHz = targetRefreshRateHz,
-                        onUpdateCustomization = onUpdateCustomization,
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
-
-                    SettingsRoute.SOUND_HAPTICS -> SoundHapticsSubPage(
-                        customization = customization,
-                        onUpdateCustomization = onUpdateCustomization,
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
-
-                    SettingsRoute.BATTERY -> BatterySubPage(
-                        targetRefreshRateHz = targetRefreshRateHz,
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
-
-                    SettingsRoute.STORAGE -> StorageSubPage(
-                        allApps = allApps,
-                        cachedIconProvider = cachedIconProvider,
-                        loadIconSuspend = loadIconSuspend,
-                        onLaunchApp = onLaunchApp,
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
-
-                    SettingsRoute.APPS -> AppsManagerSubPage(
-                        allApps = allApps,
-                        cachedIconProvider = cachedIconProvider,
-                        loadIconSuspend = loadIconSuspend,
-                        onLaunchApp = onLaunchApp,
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
-
-                    SettingsRoute.GENERAL_ABOUT -> GeneralAboutSubPage(
-                        customization = customization,
-                        targetRefreshRateHz = targetRefreshRateHz,
-                        onUpdateCustomization = onUpdateCustomization,
-                        onBack = { currentRoute = SettingsRoute.ROOT }
-                    )
                 }
-            }
             }
         }
     }
@@ -337,6 +338,7 @@ private fun SettingsRootPage(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onNavigate: (SettingsRoute) -> Unit,
+    onOpenOptimizer: ((OptimizerSectionTab) -> Unit)?,
     onClose: () -> Unit
 ) {
     val context = LocalContext.current
@@ -539,6 +541,55 @@ private fun SettingsRootPage(
                             tint = HnmPalette.TextMuted
                         )
                     }
+                }
+            }
+        }
+
+        if (
+            onOpenOptimizer != null &&
+            matches(
+                "optimizer",
+                "hızlandır",
+                "performans",
+                "donma",
+                "60",
+                "60hz",
+                "4gb",
+                "ram",
+                "bellek",
+                "hoparlör",
+                "ses",
+                "stereo",
+                "temizle",
+                "ahize",
+                "test"
+            )
+        ) {
+            item(key = "group_hnm_optimizer") {
+                SettingsGroupCard(title = "HNM OPTIMIZER VE DONANIM / SES STÜDYOSU") {
+                    SettingsNavRow(
+                        icon = Icons.Rounded.Memory,
+                        badgeColor = HnmPalette.SuccessGreen,
+                        title = "4GB RAM & 60Hz Sistem Optimizer",
+                        subtitle = "Bellek sıkıştırma, AMOLED Saf Siyah ve akıcılık kalibrasyonu",
+                        valueLabel = customization.performanceProfile.shortTitleTr,
+                        onClick = {
+                            onClose()
+                            onOpenOptimizer(OptimizerSectionTab.MEMORY_60HZ)
+                        }
+                    )
+                    SettingsDivider()
+                    SettingsNavRow(
+                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        badgeColor = HnmPalette.AccentCyan,
+                        title = "Stereo Hoparlör Testi & Ses İyileştirici",
+                        subtitle = "Sol/Sağ kanal, iç ahize, 165 Hz toz temizleme ve ses gücü",
+                        valueLabel = customization.audioEnhancerPreset.shortTitleTr,
+                        onClick = {
+                            onClose()
+                            onOpenOptimizer(OptimizerSectionTab.AUDIO_SPEAKER)
+                        }
+                    )
                 }
             }
         }
@@ -1942,7 +1993,8 @@ private fun DisplayBrightnessSubPage(
 private fun SoundHapticsSubPage(
     customization: LauncherCustomizationSettings,
     onUpdateCustomization: ((LauncherCustomizationSettings) -> LauncherCustomizationSettings) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenAudioOptimizer: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -1985,6 +2037,21 @@ private fun SoundHapticsSubPage(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item { SubPageHeader(title = "Ses ve Dokunuş", onBack = onBack) }
+
+        if (onOpenAudioOptimizer != null) {
+            item {
+                SettingsGroupCard(title = "HOPARLÖR TESTİ VE AKUSTİK İYİLEŞTİRİCİ") {
+                    SettingsNavRow(
+                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        badgeColor = HnmPalette.SuccessGreen,
+                        title = "Hoparlör Testi & 165 Hz Temizleyiciyi Aç",
+                        subtitle = "Sol/Sağ stereo kanal, iç ahize testi ve ses yükseltici",
+                        valueLabel = customization.audioEnhancerPreset.shortTitleTr,
+                        onClick = onOpenAudioOptimizer
+                    )
+                }
+            }
+        }
 
         item {
             SettingsGroupCard(title = "SES PROFİLİ") {

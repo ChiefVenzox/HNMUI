@@ -457,17 +457,18 @@ fun LauncherBottomDockBar(
     onDismissQuickMenuAndEnterEdit: () -> Unit,
     onDragMoved: (Offset) -> Unit,
     onDragEnded: (DragOrigin, HoverDropTarget?) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOptimizerPillClick: (() -> Unit)? = null
 ) {
     val colors = HnmTheme.colors
     val scale = gridSpec.dockScaleFactor.coerceIn(0.75f, 1.25f)
     val isLandscape = gridSpec.columns > gridSpec.rows
     val outerHPad = (16f / scale).roundToInt().coerceIn(8, 22).dp
     val innerHPad = (16f * scale).roundToInt().coerceIn(10, 22).dp
-    val innerVPad = if (isLandscape) 6.dp else (11f * scale).roundToInt().coerceIn(7, 16).dp
-    val dockCornerRadius = (30f * scale).roundToInt().coerceIn(22, 38).dp
-    val barVerticalPadding = if (isLandscape) 4.dp else 8.dp
-    val barSpacedBy = if (isLandscape) 4.dp else 10.dp
+    val innerVPad = if (isLandscape) 6.dp else (10f * scale).roundToInt().coerceIn(7, 15).dp
+    val dockCornerRadius = (28f * scale).roundToInt().coerceIn(22, 36).dp
+    val barVerticalPadding = if (isLandscape) 4.dp else 7.dp
+    val barSpacedBy = if (isLandscape) 4.dp else 8.dp
 
     val isDragging = dragController.isDragging
     val isDockDropHovered = isDragging && dragController.hoveredTarget is HoverDropTarget.DockCell
@@ -511,10 +512,10 @@ fun LauncherBottomDockBar(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(barSpacedBy)
     ) {
-        // iOS tarzı "Ara" (Spotlight) hapı ve akıcı animasyonlu sayfa kapsülleri
+        // iOS tarzı "Ara" (Spotlight) hapı, sayfa göstergeleri ve hızlı "Eko" (Optimizer) kapsülü
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             GlassSurface(
                 shape = RoundedCornerShape(18.dp),
@@ -522,7 +523,7 @@ fun LauncherBottomDockBar(
                 modifier = Modifier.clickable(onClick = onSearchPillClick)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
@@ -566,6 +567,32 @@ fun LauncherBottomDockBar(
                                 .height(6.dp)
                                 .clip(CircleShape)
                                 .background(pillColor)
+                        )
+                    }
+                }
+            }
+
+            if (onOptimizerPillClick != null) {
+                GlassSurface(
+                    shape = RoundedCornerShape(18.dp),
+                    tone = GlassTone.PILL,
+                    modifier = Modifier.clickable(onClick = onOptimizerPillClick)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(colors.successGreen)
+                        )
+                        Text(
+                            text = "Eko",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textPrimary
                         )
                     }
                 }

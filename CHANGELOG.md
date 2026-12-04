@@ -5,6 +5,26 @@ All notable changes to **HNMUI** are documented in this file.
 
 ---
 
+## [0.3.6] — 2026-12-04 (Redmi Note 10 `M2101K7AG` 60Hz & 4GB RAM Minimalist Engine + In-App Optimizer & Stereo Speaker Studio)
+
+### ⚡ 60Hz Zero-Stutter & 4GB RAM Minimalist Architecture / 60Hz Sıfır Donma ve 4GB RAM Minimalist Mimari
+- **TR:** **Xiaomi Redmi Note 10 (`M2101K7AG` / `mojito` / `sunny`, Snapdragon 678 / Adreno 612, 60Hz AMOLED, 4GB RAM)** ve benzeri donanımlar için takılmaları ortadan kaldıran derin performans mimarisi geliştirildi:
+  - **Boşta Sonsuz Animasyon Sızıntısı Giderildi (`FolderIconTile`):** Klasör ikonlarında sürükleme yokken dahi saniyede 60 kez çalışan `InfiniteTransition` nabız döngüsü yalnızca sürükleme hedefine bağlanarak boşta **0 VSYNC / %0 CPU** uyanması sağlandı.
+  - **Adreno 612 Offscreen Katman ve Sayfa Belleği Optimizasyonu:** Minimal 60Hz modunda `HorizontalPager(beyondViewportPageCount = 0)` ve sabit `alpha = 1f` matris geçişleri uygulanarak sayfa kaydırmada `20.8 MB` ekran dışı (`saveLayer`) GPU tampon tahsisi ve arka plan `TodayView` / `AppLibrary` bellek şişmesi sıfırlandı.
+  - **Sıfır Kuyruk Takılmalı 60Hz Yay Fiziği (`HnmMotion`) & Anlık Renk Çözümleme (`HnmTheme`):** Kritik sönümlü (`dampingRatio = 1.0f`) keskin yay sabitleri ile 60Hz ekranlarda son kare titremeleri giderildi; 35 eşzamanlı `Animatable<Color>` yerine sıfır-tahsisatlı tema çözümlemesi ve tek geçişli **Minimal Mat Cam (`GlassSurface`)** çizimi eklendi.
+  - **4GB RAM Akıllı İkon Önbelleği & `onTrimMemory`:** İkon çözünürlüğü 4GB RAM cihazlarda yoğunluk uyumlu (`123px` -> **%46.4 daha az RAM**) ve bayt-sınırlı (`8 MB` tavan) hale getirildi; açılışta 250+ uygulama yerine yalnızca aktif **Ana Ekran + Dock** ikonları ısıtılır ve sistem bellek baskısında (`ComponentCallbacks2`) arka plan dokuları otomatik tahliye edilir.
+  - **Super AMOLED Saf Siyah (`#000000`) & Merkez Kamera Deliği (Punch-Hole) Uyumu:** Durum çubuğuna `84dp` merkez kamera boşluğu eklendi, `DynamicGlassIsland` üst şerit içine hizalanarak uygulama satırıyla çakışması önlendi ve mükerrer pil `BroadcastReceiver` dinleyicisi kaldırıldı.
+- **EN:** Engineered a dedicated **60Hz & 4GB RAM Minimalist Engine (`DevicePerformanceAdvisor`)** auto-detecting Xiaomi Redmi Note 10 (`M2101K7AG`) and ≤4.6GB RAM / 60Hz devices: fixed unconditional `FolderIconTile` `InfiniteTransition` VSYNC wakeups, eliminated 20.8MB offscreen `alpha < 1f` GPU render-target allocations during `HorizontalPager` swipes (`beyondViewportPageCount = 0`), replaced 35 simultaneous theme color animators with zero-allocation token resolution, introduced shader-free single-pass Minimal Matte `GlassSurface`, added byte-bounded `8MB` LRU icon caching (`123px` textures + `onTrimMemory`), Super AMOLED `#000000` Pitch-Black mode, and punch-hole safe status bar geometry.
+
+### 🔊 In-App HNM Optimizer & Stereo Speaker / Hardware Diagnostics Studio / Uygulama İçi Optimizer ve Ses/Hoparlör Test Stüdyosu
+- **TR:** Ana ekran ikonu (**`HNM Optimizer`**), Denetim Merkezi, Bugün Görünümü, Ana Ekran **"Eko"** kapsülü ve HNM Ayarlar içerisinden erişilebilen 3 sekmeli dahili stüdyo eklendi (`%100 çevrimdışı`, sıfır ek izin):
+  - **⚡ Bellek & 60Hz Optimizer:** Canlı sistem RAM, HNMUI Heap, ikon önbelleği, termal durum ve sağlık puanı ölçümü; tek dokunuşla arka plan doku/önbellek sıkıştırma, 60Hz pencere kalibrasyonu ve **Redmi Note 10 Önerilen Minimal Kurulum** ön ayarı.
+  - **🔊 Ses, Stereo Hoparlör Testi & Akustik İyileştirici (`AudioDiagnosticsEngine`):** 44.1 kHz 16-bit Stereo PCM sentezleyici ile **Sol Hoparlör (Üst Kanal)**, **Sağ Hoparlör (Alt Kanal)**, **Stereo Sahne (`L ↔ R`)**, **İç Ahize (Görüşme)**, **125 Hz Bas / 1 kHz Vokal / 6 kHz Tiz** testleri, **165 Hz Akustik Hoparlör Toz/Nem Temizleyici** ve donanımsal **`LoudnessEnhancer`** (`Doğal`, `Net Vokal`, `Stereo Güç`, `Maks Ses`) + tek dokunuşla ses kanalı dengeleyici.
+  - **🎯 Canlı 60Hz FPS, Dokunmatik & Titreşim Denetim Testi:** `Choreographer` tabanlı canlı FPS / kare süresi (`ms`) monitörü, çoklu parmak dokunmatik yüzey testi, 3 kademeli titreşim motoru ve LED fener testi.
+- **EN:** Built a 100% offline, zero-extra-permission **`HNM Optimizer`** studio featuring 1-tap 4GB RAM & icon-texture compaction, synthesized 44.1kHz stereo PCM **Left/Right/Stereo/Earpiece/Bass/Vocal/Treble** speaker diagnostics, **165Hz Acoustic Speaker Cleaner**, **`LoudnessEnhancer`** audio presets, and live `Choreographer` 60Hz FPS / multi-touch / haptic hardware testing.
+
+---
+
 ## [0.3.5.1] — 2026-11-16 (Luxury Frosted Glass Folder Redesign, Paged Grid & Flawless UI Suite)
 
 ### 📂 Flawless iOS / VisionOS Folder System Redesign / Kusursuz Buzlu Cam Klasör Sistemi

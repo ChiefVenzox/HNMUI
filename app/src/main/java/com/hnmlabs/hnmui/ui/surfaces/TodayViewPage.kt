@@ -106,7 +106,8 @@ fun TodayViewPage(
     onPickWidget: () -> Unit,
     onRemoveWidget: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    todayDualColumn: Boolean = false
+    todayDualColumn: Boolean = false,
+    onOpenOptimizer: (() -> Unit)? = null
 ) {
     val colors = HnmTheme.colors
     val context = LocalContext.current
@@ -226,6 +227,22 @@ fun TodayViewPage(
                             totalUnreadBadges = totalUnreadBadges,
                             installedAppCount = installedAppCount
                         )
+                        if (onOpenOptimizer != null) {
+                            SetupActionCard(
+                                icon = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(10.dp)
+                                            .clip(CircleShape)
+                                            .background(colors.successGreen)
+                                    )
+                                },
+                                title = "HNM Optimizer & Hoparlör Testi",
+                                subtitle = "4GB RAM sıkıştırma, 60Hz akıcılık ve stereo ses iyileştirici",
+                                actionLabel = "Aç",
+                                onClick = onOpenOptimizer
+                            )
+                        }
                         WidgetsSectionCard(
                             distinctWidgetIds = distinctWidgetIds,
                             widgetHostManager = widgetHostManager,
@@ -274,6 +291,24 @@ fun TodayViewPage(
                     totalUnreadBadges = totalUnreadBadges,
                     installedAppCount = installedAppCount
                 )
+            }
+            if (onOpenOptimizer != null) {
+                item(key = "optimizer_quick_card") {
+                    SetupActionCard(
+                        icon = {
+                            Box(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.successGreen)
+                            )
+                        },
+                        title = "HNM Optimizer & Hoparlör Testi",
+                        subtitle = "4GB RAM sıkıştırma, 60Hz akıcılık ve stereo ses iyileştirici",
+                        actionLabel = "Aç",
+                        onClick = onOpenOptimizer
+                    )
+                }
             }
             if (suggestedApps.isNotEmpty()) {
                 item(key = "suggested_card") {

@@ -740,6 +740,139 @@ class LauncherCoreTest {
         )
     }
 
+    @Test
+    fun `redmi note 10 m2101k7ag and 4gb ram 60hz profiles activate minimal engine and compact icon memory`() {
+        assertTrue(
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.isRedmiNote10Hardware(
+                model = "M2101K7AG",
+                device = "mojito"
+            )
+        )
+        assertTrue(
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.isRedmiNote10Hardware(
+                model = "Redmi Note 10",
+                device = "sunny"
+            )
+        )
+        assertFalse(
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.isRedmiNote10Hardware(
+                model = "Redmi Note 10 Pro",
+                device = "sweet"
+            )
+        )
+
+        // 4 GB fiziksel LPDDR4X RAM kullanıcı alanına ~3.72 GB olarak yansır
+        assertTrue(
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.isFourGbOrLowRamTier(
+                totalRamGb = 3.72f,
+                isSystemLowRam = false
+            )
+        )
+        assertFalse(
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.isFourGbOrLowRamTier(
+                totalRamGb = 7.60f,
+                isSystemLowRam = false
+            )
+        )
+
+        // AUTO profili Redmi Note 10 (60Hz / 4GB) üzerinde Minimal 60Hz motorunu açmalı
+        assertTrue(
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.shouldUseMinimal60HzEngine(
+                profile = com.hnmlabs.hnmui.model.HnmPerformanceProfile.AUTO,
+                totalRamGb = 3.72f,
+                refreshRateHz = 60,
+                model = "M2101K7AG",
+                device = "mojito"
+            )
+        )
+        // 8GB + 120Hz cihazda AUTO profili Zengin Cam modunda kalmalı
+        assertFalse(
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.shouldUseMinimal60HzEngine(
+                profile = com.hnmlabs.hnmui.model.HnmPerformanceProfile.AUTO,
+                totalRamGb = 7.8f,
+                refreshRateHz = 120,
+                model = "SM-S928B",
+                device = "e3q"
+            )
+        )
+
+        val compactPx = com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.recommendedIconBitmapPx(
+            isLowRamTier = true,
+            densityDpi = 440
+        )
+        val standardPx = com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.recommendedIconBitmapPx(
+            isLowRamTier = false,
+            densityDpi = 440
+        )
+        assertTrue(compactPx in 116..128)
+        assertTrue(compactPx * compactPx < (standardPx * standardPx * 0.60))
+        assertEquals(
+            8 * 1024,
+            com.hnmlabs.hnmui.core.system.DevicePerformanceAdvisor.recommendedIconCacheMaxKb(
+                totalRamGb = 3.72f,
+                isLowRamTier = true
+            )
+        )
+    }
+
+    @Test
+    fun `audio diagnostics engine isolates left and right stereo channels and modulates 165hz cleaner`() {
+        val (leftL, leftR) = com.hnmlabs.hnmui.core.system.AudioDiagnosticsEngine.resolveChannelGains(
+            com.hnmlabs.hnmui.core.system.SpeakerTestMode.LEFT_SPEAKER,
+            progress = 0.5
+        )
+        assertEquals(1.0, leftL, 0.0001)
+        assertEquals(0.0, leftR, 0.0001)
+
+        val (rightL, rightR) = com.hnmlabs.hnmui.core.system.AudioDiagnosticsEngine.resolveChannelGains(
+            com.hnmlabs.hnmui.core.system.SpeakerTestMode.RIGHT_SPEAKER,
+            progress = 0.5
+        )
+        assertEquals(0.0, rightL, 0.0001)
+        assertEquals(1.0, rightR, 0.0001)
+
+        val cleanerStart = com.hnmlabs.hnmui.core.system.AudioDiagnosticsEngine.resolveModeFrequencies(
+            com.hnmlabs.hnmui.core.system.SpeakerTestMode.SPEAKER_CLEANER,
+            progress = 0.0
+        )
+        val cleanerPeak = com.hnmlabs.hnmui.core.system.AudioDiagnosticsEngine.resolveModeFrequencies(
+            com.hnmlabs.hnmui.core.system.SpeakerTestMode.SPEAKER_CLEANER,
+            progress = 1.0 / 24.0
+        )
+        assertEquals(165.0, cleanerStart.first, 0.5)
+        assertTrue(cleanerPeak.first in 245.0..256.0)
+    }
+
+    @Test
+    fun `amoled pitch black palette and optimizer health score serialize and evaluate cleanly`() {
+        val amoledColors = com.hnmlabs.hnmui.ui.theme.resolveThemeColors(
+            isDark = true,
+            accentTheme = com.hnmlabs.hnmui.model.HnmAccentTheme.SAPPHIRE,
+            amoledPitchBlack = true
+        )
+        assertEquals(androidx.compose.ui.graphics.Color(0xFF000000), amoledColors.settingsBackdropTop)
+
+        val highScore = com.hnmlabs.hnmui.core.system.SystemOptimizerEngine.computeHealthScore(
+            ramUsedPercent = 64,
+            isSystemLowMemory = false,
+            isFourGbTier = true,
+            isMinimal60HzActive = true,
+            cachedIconKb = 1_400,
+            tempCelsius = 31.0f
+        )
+        val pressuredScore = com.hnmlabs.hnmui.core.system.SystemOptimizerEngine.computeHealthScore(
+            ramUsedPercent = 90,
+            isSystemLowMemory = true,
+            isFourGbTier = true,
+            isMinimal60HzActive = false,
+            cachedIconKb = 9_500,
+            tempCelsius = 42.5f
+        )
+        assertEquals(100, highScore)
+        assertTrue(pressuredScore < highScore)
+        assertEquals(16.666f, com.hnmlabs.hnmui.core.system.HighRefreshRateHelper.frameBudgetMillis(60), 0.02f)
+    }
+
     private fun sampleApp(pkg: String, label: String, category: AppCategory): AppItem {
         return AppItem(
             key = AppComponentKey(packageName = pkg, className = "$pkg.MainActivity"),

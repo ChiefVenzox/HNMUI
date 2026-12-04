@@ -260,7 +260,7 @@ fun LauncherScreen(
     }
 
     // Geri tuşu öncelik zinciri (Home Launcher asla ana ekrandan kapanmamalıdır)
-    BackHandler(enabled = !state.isHnmSettingsOpen) {
+    BackHandler(enabled = !state.isHnmSettingsOpen && !state.isHnmOptimizerOpen) {
         when {
             dragController.isDragging -> dragController.cancelDrag()
             state.quickMenu != null -> viewModel.dismissQuickMenu()
@@ -328,7 +328,6 @@ fun LauncherScreen(
         }
     }
 
-    // İkon sürüklenirken ekranın sol/sağ kenarında bekletildiğinde yan ana ekran sayfasına yumuşak geçiş
     val edgeZonePx = remember(density) { with(density) { 36.dp.toPx() } }
     val dragEdgeDirection by remember {
         derivedStateOf {
@@ -371,22 +370,26 @@ fun LauncherScreen(
         state.isNotificationCenterOpen ||
         state.isSpotlightOpen ||
         state.isHnmSettingsOpen ||
+        state.isHnmOptimizerOpen ||
         state.openFolderModal != null ||
         state.quickMenu != null
 
-    // Minimalist iOS derinlik çekilmesi: Değerler yalnızca graphicsLayer (GPU draw) aşamasında okunur!
+    val minimal60Hz = state.isMinimal60HzActive
+
+    // 60Hz / Adreno 612 Optimizasyonu:
+    // Minimal 60Hz modunda tam ekran arka plan kutusuna alpha < 1f uygulayarak 10.4 MB ekran dışı
+    // (offscreen saveLayer) tampon ayırmayı önle; saf sıfır-kopyalı GPU ölçekleme kullan!
     val backgroundRecedeScaleState = animateFloatAsState(
-        targetValue = if (anyOverlayOpen) 0.945f else 1f,
+        targetValue = if (anyOverlayOpen) (if (minimal60Hz) 0.968f else 0.945f) else 1f,
         animationSpec = HnmMotion.recedeSpring(),
         label = "bgRecedeScale"
     )
     val backgroundRecedeAlphaState = animateFloatAsState(
-        targetValue = if (anyOverlayOpen) 0.62f else 1f,
+        targetValue = if (anyOverlayOpen && !minimal60Hz) 0.62f else 1f,
         animationSpec = HnmMotion.recedeSpring(),
         label = "bgRecedeAlpha"
     )
 
-    // Düzenleme (Jiggle) modunda tüm ekran için TEK bir paylaşımlı sinüs faz saati çalıştır
     val sharedJigglePhaseState: State<Float>? = if (state.isEditMode) {
         val jiggleTransition = rememberInfiniteTransition(label = "sharedEditJiggleClock")
         jiggleTransition.animateFloat(
@@ -439,6 +442,9 @@ fun LauncherScreen(
     val onOpenQuickMenuSimple: (AppItem) -> Unit = remember(viewModel) {
         { app -> viewModel.openQuickMenu(app) }
     }
+    val onOpenOptimizerDefault = remember(viewModel) {
+        { viewModel.openHnmOptimizer(com.hnmlabs.hnmui.ui.overlays.OptimizerSectionTab.MEMORY_60HZ) }
+    }
     val onOpenNotificationAccess = remember(context) {
         { DefaultLauncherHelper.openNotificationListenerSettings(context) }
     }
@@ -449,7 +455,7 @@ fun LauncherScreen(
     CompositionLocalProvider(
         LocalHapticFeedback provides haptics,
         LocalGlassOpacityFactor provides state.gridSpec.glassOpacityFactor,
-        LocalHnmTopBarHeight provides if (state.customization.useIosStatusBar) 42.dp else 0.dp,
+        LocalHnmTopBarHeight provides if (state.customization.useIosStatusBar) 40.dp else 0.dp,
         LocalEditJigglePhase provides sharedJigglePhaseState,
         LocalIconTintStyle provides state.customization.iconTintStyle,
         LocalIconAccentColor provides state.customization.iconAccentColorRgb
@@ -462,12 +468,9 @@ fun LauncherScreen(
                     rootHeightPx = it.height.toFloat().coerceAtLeast(1f)
                 }
                 .background(rootScrimBrush)
-                // Kök Initial-pass aşağı çekme yakalayıcısı: HorizontalPager ve ikonlardan ÖNCE çalışır!
                 .pointerInput(Unit) {
                     val touchSlop = viewConfiguration.touchSlop
                     awaitEachGesture {
-                        // KRİTİK: awaitFirstDown her döngüde İLK satırda çağrılmalı ki parmak basılana kadar
-                        // coroutine askıda (suspend) kalsın; aksi halde panel açıkken Main Thread sonsuz döngüye girer!
                         val down = awaitFirstDown(
                             requireUnconsumed = false,
                             pass = PointerEventPass.Initial
@@ -486,8 +489,6 @@ fun LauncherScreen(
                             if (!change.pressed) break
 
                             if (triggered) {
-                                // Katman açıldıktan sonra parmak kalkana kadar kalan olayları tüket;
-                                // böylece alt ikon tıklaması veya yeni açılan panelin kapanması asla tetiklenmez!
                                 event.changes.forEach { it.consume() }
                                 continue
                             }
@@ -538,7 +539,6 @@ fun LauncherScreen(
                     }
                 }
         ) {
-            // Arka plan katmanı: iOS Durum Çubuğu + Sayfalar + Dock (derinlik animasyonlu)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -551,12 +551,12 @@ fun LauncherScreen(
             ) {
                 HorizontalPager(
                     state = pagerState,
-                    beyondViewportPageCount = 1,
+                    // 4GB RAM Optimizasyonu: Ekran dışındaki TodayView + Widget + AppLibrary sayfalarını
+                    // aynı anda RAM'de tutmak yerine yalnızca aktif sayfayı bellekte tut!
+                    beyondViewportPageCount = if (minimal60Hz) 0 else 1,
                     userScrollEnabled = !anyOverlayOpen && !dragController.isDragging,
                     modifier = Modifier.fillMaxSize()
                 ) { pageIndex ->
-                    // KRİTİK 120 FPS: currentPageOffsetFraction YALNIZCA graphicsLayer içinde okunur;
-                    // sayfa kaydırılırken hiçbir alt ekran yeniden derlenmez (0 recomposition)!
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -564,11 +564,26 @@ fun LauncherScreen(
                                 val rawOffset = (pagerState.currentPage - pageIndex) +
                                     pagerState.currentPageOffsetFraction
                                 val clampedOffset = abs(rawOffset).coerceIn(0f, 1f)
-                                val pageScale = lerp(0.968f, 1f, 1f - clampedOffset)
-                                scaleX = pageScale
-                                scaleY = pageScale
-                                alpha = lerp(0.84f, 1f, 1f - clampedOffset)
-                                translationX = rawOffset * (size.width * 0.08f)
+                                if (clampedOffset <= 0.001f) {
+                                    scaleX = 1f
+                                    scaleY = 1f
+                                    alpha = 1f
+                                    translationX = 0f
+                                } else if (minimal60Hz) {
+                                    // 60Hz Minimal Mod: alpha = 1f sabit tutularak sayfa kaydırmada
+                                    // 20.8 MB offscreen GPU katmanı tahsisi tamamen sıfırlanır!
+                                    val pageScale = lerp(0.984f, 1f, 1f - clampedOffset)
+                                    scaleX = pageScale
+                                    scaleY = pageScale
+                                    alpha = 1f
+                                    translationX = 0f
+                                } else {
+                                    val pageScale = lerp(0.968f, 1f, 1f - clampedOffset)
+                                    scaleX = pageScale
+                                    scaleY = pageScale
+                                    alpha = lerp(0.84f, 1f, 1f - clampedOffset)
+                                    translationX = rawOffset * (size.width * 0.08f)
+                                }
                             }
                     ) {
                         when (pageIndex) {
@@ -595,7 +610,8 @@ fun LauncherScreen(
                                     onDeleteQuickNote = viewModel::deleteQuickNote,
                                     onPickWidget = onRequestPickWidget,
                                     onRemoveWidget = onRemoveHostedWidget,
-                                    todayDualColumn = state.gridSpec.todayDualColumn
+                                    todayDualColumn = state.gridSpec.todayDualColumn,
+                                    onOpenOptimizer = onOpenOptimizerDefault
                                 )
                             }
 
@@ -642,13 +658,13 @@ fun LauncherScreen(
                     }
                 }
 
-                // Ana ekran sayfalarında sabitlenen Buzlu Cam Dock + "Ara" hapı
                 AnimatedVisibility(
                     visible = isOnHomeScreenPages &&
                         !state.isSpotlightOpen &&
                         !state.isControlCenterOpen &&
                         !state.isNotificationCenterOpen &&
                         !state.isHnmSettingsOpen &&
+                        !state.isHnmOptimizerOpen &&
                         state.openFolderModal == null,
                     enter = fadeIn(animationSpec = HnmMotion.sheetSpring()) +
                         slideInVertically(
@@ -676,26 +692,30 @@ fun LauncherScreen(
                         onAppLongPress = onOpenQuickMenuSimple,
                         onDismissQuickMenuAndEnterEdit = viewModel::enterEditModeForDrag,
                         onDragMoved = handleDragMoved,
-                        onDragEnded = viewModel::commitDragDrop
+                        onDragEnded = viewModel::commitDragDrop,
+                        onOptimizerPillClick = onOpenOptimizerDefault
                     )
                 }
 
-                // One UI sistem durum çubuğu yerine en üstte duran sade iOS Durum Çubuğu
+                val hideTopChrome = state.isHnmSettingsOpen || state.isHnmOptimizerOpen
+
                 HnmIosStatusBar(
-                    visible = state.customization.useIosStatusBar && !state.isHnmSettingsOpen,
+                    visible = state.customization.useIosStatusBar && !hideTopChrome,
+                    batteryPercent = liveBatteryPercent,
+                    isCharging = liveIsCharging,
                     onTapLeftNotifications = viewModel::openNotificationCenter,
                     onTapRightControlCenter = viewModel::openControlCenter,
                     modifier = Modifier.align(Alignment.TopCenter)
                 )
 
-                // HNMUI Akıllı Cam Kapsül (Dynamic Glass Island)
-                if (state.customization.dynamicIslandEnabled && !state.isHnmSettingsOpen) {
+                if (state.customization.dynamicIslandEnabled && !hideTopChrome) {
                     DynamicGlassIsland(
                         batteryPercent = liveBatteryPercent,
                         isCharging = liveIsCharging,
                         themeMode = state.customization.themeMode,
                         onOpenControlCenter = viewModel::openControlCenter,
                         onOpenNotificationCenter = viewModel::openNotificationCenter,
+                        onOpenOptimizer = onOpenOptimizerDefault,
                         onToggleThemeMode = {
                             viewModel.updateCustomization {
                                 it.copy(themeMode = it.themeMode.nextMode())
@@ -706,7 +726,6 @@ fun LauncherScreen(
                 }
             }
 
-            // Parmak altında 120 FPS süzülen sürükleme hayalet ikonu
             DraggingGhostOverlay(
                 controller = dragController,
                 iconSize = if (dragController.hoveredTarget is HoverDropTarget.DockCell) {
@@ -719,7 +738,6 @@ fun LauncherScreen(
                 loadIconSuspend = viewModel::loadIconIfNeeded
             )
 
-            // Klasör ve App Library Kategori Genişletme Katmanı (3x3'ten 7x7'ye kadar)
             val folderModal = state.openFolderModal
             FolderModalOverlay(
                 visible = folderModal != null,
@@ -738,7 +756,6 @@ fun LauncherScreen(
                 onDismiss = viewModel::closeFolderModal
             )
 
-            // Sağ üstten aşağı kaydırma ile açılan iOS Denetim Merkezi (Control Center)
             ControlCenterOverlay(
                 visible = state.isControlCenterOpen,
                 themeMode = state.customization.themeMode,
@@ -747,10 +764,10 @@ fun LauncherScreen(
                 onOpenNotificationCenter = viewModel::openNotificationCenter,
                 onOpenHnmSettings = viewModel::openHnmSettings,
                 onLaunchApp = viewModel::launchApp,
-                onDismiss = viewModel::closeControlCenter
+                onDismiss = viewModel::closeControlCenter,
+                onOpenOptimizer = onOpenOptimizerDefault
             )
 
-            // Sol üstten aşağı kaydırma ile açılan iOS Bildirim & Özet Merkezi (One UI yerine!)
             NotificationCenterOverlay(
                 visible = state.isNotificationCenterOpen,
                 liveNotifications = state.liveNotifications,
@@ -772,7 +789,6 @@ fun LauncherScreen(
                 onDismiss = viewModel::closeNotificationCenter
             )
 
-            // Aşağı kaydırma ile açılan Spotlight Hızlı Arama Katmanı
             SpotlightOverlay(
                 visible = state.isSpotlightOpen,
                 query = state.spotlightQuery,
@@ -793,7 +809,6 @@ fun LauncherScreen(
                 onDismiss = viewModel::closeSpotlight
             )
 
-            // One UI'dan tamamen bağımsız Tam Ekran HNM Ayarlar Katmanı
             HnmSettingsOverlay(
                 visible = state.isHnmSettingsOpen,
                 customization = state.customization,
@@ -805,10 +820,19 @@ fun LauncherScreen(
                 onUpdateCustomization = viewModel::updateCustomization,
                 onRequestDefaultLauncher = onRequestDefaultLauncher,
                 onLaunchApp = viewModel::launchApp,
-                onDismiss = viewModel::closeHnmSettings
+                onDismiss = viewModel::closeHnmSettings,
+                onOpenOptimizer = { tab -> viewModel.openHnmOptimizer(tab) }
             )
 
-            // İkona uzun basma (Haptic Touch) Kısayol ve Düzenleme Menüsü
+            com.hnmlabs.hnmui.ui.overlays.HnmOptimizerOverlay(
+                visible = state.isHnmOptimizerOpen,
+                initialTab = state.optimizerInitialTab,
+                customization = state.customization,
+                targetRefreshRateHz = state.targetRefreshRateHz,
+                onUpdateCustomization = viewModel::updateCustomization,
+                onDismiss = viewModel::closeHnmOptimizer
+            )
+
             val activeMenu = state.quickMenu
             val isTargetInDock = remember(activeMenu, state.dockApps) {
                 val id = activeMenu?.app?.key?.stableId ?: return@remember false
@@ -848,14 +872,14 @@ fun LauncherScreen(
                     if (!state.isEditMode) viewModel.toggleEditMode()
                 },
                 onAppInfo = { app ->
-                    if (app.key.stableId == InstalledAppsRepository.HNM_SETTINGS_KEY.stableId) {
-                        viewModel.openHnmSettings()
-                    } else {
-                        DefaultLauncherHelper.openAppDetails(context, app.key.packageName)
+                    when (app.key.stableId) {
+                        InstalledAppsRepository.HNM_SETTINGS_KEY.stableId -> viewModel.openHnmSettings()
+                        InstalledAppsRepository.HNM_OPTIMIZER_KEY.stableId -> viewModel.openHnmOptimizer()
+                        else -> DefaultLauncherHelper.openAppDetails(context, app.key.packageName)
                     }
                 },
                 onUninstallApp = { app ->
-                    if (app.key.stableId != InstalledAppsRepository.HNM_SETTINGS_KEY.stableId) {
+                    if (!InstalledAppsRepository.isInternalHnmTile(app.key)) {
                         DefaultLauncherHelper.requestUninstall(context, app.key.packageName)
                     }
                 },

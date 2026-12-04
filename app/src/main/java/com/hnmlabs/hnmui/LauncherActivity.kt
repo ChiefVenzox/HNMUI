@@ -155,6 +155,9 @@ class LauncherActivity : ComponentActivity() {
             val useIosStatusBar by viewModel.useIosStatusBarFlow.collectAsStateWithLifecycle()
             val themeMode by viewModel.themeModeFlow.collectAsStateWithLifecycle()
             val accentTheme by viewModel.accentThemeFlow.collectAsStateWithLifecycle()
+            val minimal60Hz by viewModel.isMinimal60HzFlow.collectAsStateWithLifecycle()
+            val amoledPitchBlack by viewModel.amoledPitchBlackFlow.collectAsStateWithLifecycle()
+            val audioPreset by viewModel.audioEnhancerPresetFlow.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
             val effectiveDark = resolveIsDarkTheme(mode = themeMode, systemDark = systemDark)
 
@@ -166,6 +169,10 @@ class LauncherActivity : ComponentActivity() {
                 )
             }
 
+            LaunchedEffect(audioPreset) {
+                com.hnmlabs.hnmui.core.system.AudioDiagnosticsEngine.applyAudioPreset(audioPreset)
+            }
+
             LaunchedEffect(useIosStatusBar, effectiveDark) {
                 applySystemStatusBarPolicy(
                     hideForIosBar = useIosStatusBar,
@@ -173,7 +180,12 @@ class LauncherActivity : ComponentActivity() {
                 )
             }
 
-            HnmLauncherTheme(themeMode = themeMode, accentTheme = accentTheme) {
+            HnmLauncherTheme(
+                themeMode = themeMode,
+                accentTheme = accentTheme,
+                minimal60HzMode = minimal60Hz,
+                amoledPitchBlack = amoledPitchBlack
+            ) {
                 LauncherScreen(
                     viewModel = viewModel,
                     widgetHostManager = app.widgetHostManager,
@@ -211,26 +223,38 @@ class LauncherActivity : ComponentActivity() {
         app.installedAppsRepository.refreshAppsAsync(force = false)
     }
 
+    private var lastHiddenStatusBarState: Boolean? = null
+    private var lastLightNavState: Boolean? = null
+
     private fun applySystemStatusBarPolicy(
         hideForIosBar: Boolean,
         isDarkTheme: Boolean? = null
     ) {
+        val wantLightBars = isDarkTheme?.not()
+        if (lastHiddenStatusBarState == hideForIosBar &&
+            (wantLightBars == null || lastLightNavState == wantLightBars) &&
+            window.decorView.isAttachedToWindow
+        ) {
+            return
+        }
         val applyNow = {
             runCatching {
                 val controller = WindowCompat.getInsetsController(window, window.decorView)
                 controller.systemBarsBehavior =
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                if (isDarkTheme != null) {
-                    controller.isAppearanceLightNavigationBars = !isDarkTheme
+                if (wantLightBars != null) {
+                    controller.isAppearanceLightNavigationBars = wantLightBars
                     if (!hideForIosBar) {
-                        controller.isAppearanceLightStatusBars = !isDarkTheme
+                        controller.isAppearanceLightStatusBars = wantLightBars
                     }
+                    lastLightNavState = wantLightBars
                 }
                 if (hideForIosBar) {
                     controller.hide(WindowInsetsCompat.Type.statusBars())
                 } else {
                     controller.show(WindowInsetsCompat.Type.statusBars())
                 }
+                lastHiddenStatusBarState = hideForIosBar
             }
         }
         if (window.decorView.isAttachedToWindow) {
@@ -241,6 +265,7 @@ class LauncherActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        lastHiddenStatusBarState = null
         window.decorView.removeCallbacks(rehideTransientStatusBarRunnable)
         app.widgetHostManager.stopListening()
         super.onStop()
@@ -269,7 +294,11 @@ class LauncherActivity : ComponentActivity() {
     }
 
     private fun syncDeviceAndPermissionStateAsync(onSyncedMain: ((Boolean) -> Unit)? = null) {
-        val hz = HighRefreshRateHelper.enableMaxRefreshRate(this)
+        val minimalActive = viewModel.isMinimal60HzFlow.value
+        val hz = HighRefreshRateHelper.enableMaxRefreshRate(
+            activity = this,
+            minimal60HzOptimization = minimalActive
+        )
         val config = resources.configuration
         val swDp = config.smallestScreenWidthDp
         val isLandscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE

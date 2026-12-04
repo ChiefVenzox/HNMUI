@@ -36,5 +36,12 @@ flowchart TD
 3. **Zero Main-Thread Binder IPC:**
    - App enumeration (`LauncherApps`), adaptive squircle icon rasterization (`LruCache`), and hardware telemetry (`BatteryManager`, `AudioManager`, `ConnectivityManager`, `Settings.System`) run off the Main UI Thread (`Dispatchers.IO` / `Dispatchers.Default`).
 
-4. **Native High Refresh Rate (`HighRefreshRateHelper.kt`):**
-   - Queries `Display.supportedModes` for the highest refresh rate matching the native resolution (`90Hz` / `120Hz` / `144Hz`) and locks `WindowManager.LayoutParams.preferredDisplayModeId`.
+4. **Native Refresh Rate & 60Hz Zero-Tail Pacing (`HighRefreshRateHelper.kt` & `HnmMotion.kt`):**
+   - Queries `Display.supportedModes` for the highest refresh rate matching the native resolution (`90Hz` / `120Hz` / `144Hz`) while avoiding redundant `window.attributes` layout traversals on single-mode `60Hz` AMOLED panels (e.g. Xiaomi Redmi Note 10 `M2101K7AG`).
+   - On `60Hz` / `4GB RAM` profiles, switches `HnmMotion` to critically-damped (`dampingRatio = 1.0f`) zero-tail springs and disables offscreen `alpha < 1f` hardware `saveLayer` allocations during `HorizontalPager` swipes (`beyondViewportPageCount = 0`).
+
+5. **4GB RAM Byte-Bounded Texture Cache & `onTrimMemory` (`DevicePerformanceAdvisor.kt` & `InstalledAppsRepository.kt`):**
+   - Caps the icon `LruCache` to `8 MB` (`123px` density-adapted textures — `46%` lower RAM per icon) on ≤4.6GB RAM devices, prewarming only active Home + Dock icons and trimming off-screen App Library textures upon `ComponentCallbacks2.onTrimMemory` or 1-tap `HNM Optimizer` compaction.
+
+6. **100% Offline Stereo Speaker DSP & Optimizer (`AudioDiagnosticsEngine.kt` & `SystemOptimizerEngine.kt`):**
+   - Synthesizes real-time `44.1 kHz` 16-bit Stereo PCM waveforms for Left/Right channel isolation, Earpiece routing, Bass/Vocal/Treble diagnostics, and `165 Hz` pulsed speaker mesh cleaning alongside `LoudnessEnhancer` acoustic gain presets with zero external assets or extra permissions.

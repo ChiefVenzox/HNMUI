@@ -302,15 +302,23 @@ fun FolderModalOverlay(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
+                val minimal60Hz = com.hnmlabs.hnmui.ui.theme.LocalMinimal60HzMode.current
+
                 // Ana Klasör Kartı (Lüks Süper-Elips Buzlu Cam Kapsül)
                 GlassSurface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(
-                            elevation = 28.dp,
-                            shape = SquircleShape.Card,
-                            ambientColor = Color(0x66000000),
-                            spotColor = Color(0x88000000)
+                        .then(
+                            if (minimal60Hz) {
+                                Modifier
+                            } else {
+                                Modifier.shadow(
+                                    elevation = 28.dp,
+                                    shape = SquircleShape.Card,
+                                    ambientColor = Color(0x66000000),
+                                    spotColor = Color(0x88000000)
+                                )
+                            }
                         ),
                     shape = SquircleShape.Card,
                     tone = GlassTone.ELEVATED_MODAL

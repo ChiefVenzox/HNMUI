@@ -161,14 +161,22 @@ fun QuickActionMenuOverlay(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
+                val minimal60Hz = com.hnmlabs.hnmui.ui.theme.LocalMinimal60HzMode.current
+
                 GlassSurface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(
-                            elevation = 24.dp,
-                            shape = RoundedCornerShape(24.dp),
-                            ambientColor = Color(0x66000000),
-                            spotColor = Color(0x88000000)
+                        .then(
+                            if (minimal60Hz) {
+                                Modifier
+                            } else {
+                                Modifier.shadow(
+                                    elevation = 24.dp,
+                                    shape = RoundedCornerShape(24.dp),
+                                    ambientColor = Color(0x66000000),
+                                    spotColor = Color(0x88000000)
+                                )
+                            }
                         ),
                     shape = RoundedCornerShape(24.dp),
                     tone = GlassTone.ELEVATED_MODAL

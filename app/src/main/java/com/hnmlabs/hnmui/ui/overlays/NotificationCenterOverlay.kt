@@ -176,29 +176,6 @@ fun NotificationCenterOverlay(
         }
     }
 
-    val appByPackage = remember(allApps) {
-        allApps.associateBy { it.key.packageName }
-    }
-    val cameraApp = remember(allApps) {
-        allApps.firstOrNull {
-            it.asciiPackage.contains("camera") || it.foldedLabel.contains("kamera")
-        }
-    }
-
-    val coverBackdropBrush = remember(
-        colors.coverSheetTop,
-        colors.coverSheetMiddle,
-        colors.coverSheetBottom
-    ) {
-        Brush.verticalGradient(
-            colors = listOf(
-                colors.coverSheetTop,
-                colors.coverSheetMiddle,
-                colors.coverSheetBottom
-            )
-        )
-    }
-
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(animationSpec = HnmMotion.sheetSpring()) +
@@ -214,6 +191,29 @@ fun NotificationCenterOverlay(
             ) +
             scaleOut(targetScale = 0.97f, animationSpec = HnmMotion.sheetSpring())
     ) {
+        val appByPackage = remember(allApps) {
+            allApps.associateBy { it.key.packageName }
+        }
+        val cameraApp = remember(allApps) {
+            allApps.firstOrNull {
+                it.asciiPackage.contains("camera") || it.foldedLabel.contains("kamera")
+            }
+        }
+
+        val coverBackdropBrush = remember(
+            colors.coverSheetTop,
+            colors.coverSheetMiddle,
+            colors.coverSheetBottom
+        ) {
+            Brush.verticalGradient(
+                colors = listOf(
+                    colors.coverSheetTop,
+                    colors.coverSheetMiddle,
+                    colors.coverSheetBottom
+                )
+            )
+        }
+
         val dismissGestureModifier = if (visible) {
             Modifier.pointerInput(Unit) {
                 var upwardDragPx = 0f

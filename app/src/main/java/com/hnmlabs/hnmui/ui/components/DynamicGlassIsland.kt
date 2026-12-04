@@ -119,6 +119,7 @@ fun DynamicGlassIsland(
     onOpenControlCenter: () -> Unit,
     onOpenNotificationCenter: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenOptimizer: (() -> Unit)? = null,
     onToggleThemeMode: (() -> Unit)? = null
 ) {
     val colors = HnmTheme.colors
@@ -147,7 +148,7 @@ fun DynamicGlassIsland(
         prevBatteryPercent = batteryPercent
     }
 
-    // Geçici uyarı durumlarında 2.8 saniye sonra otomatik olarak kompakt kapsüle dön
+    // Geçici uyarı durumlarında 2.4 saniye sonra otomatik olarak kompakt kapsüle dön
     LaunchedEffect(visualState) {
         if (visualState in setOf(
                 DynamicIslandVisualState.ALERT_CHARGING,
@@ -156,16 +157,19 @@ fun DynamicGlassIsland(
                 DynamicIslandVisualState.ALERT_THEME
             )
         ) {
-            delay(2800L)
+            delay(2400L)
             visualState = DynamicIslandVisualState.COMPACT
         }
     }
 
-    // Kamera çentiği ve güvenli durum çubuğu mesafesi
+    // Merkez kamera deliği (Redmi Note 10 punch-hole vb.) şeridi içine hizala;
+    // böylece ana ekranın en üst uygulama satırıyla asla çakışmaz!
     val cutoutTop = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
-    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val topInsetDp = max(cutoutTop, statusBarTop)
-    val effectiveTopMargin = (topInsetDp + 6.dp).coerceAtLeast(10.dp)
+    val effectiveTopMargin = if (cutoutTop > 26.dp) {
+        ((cutoutTop - 26.dp) * 0.5f).coerceIn(4.dp, 12.dp)
+    } else {
+        7.dp
+    }
 
     // Yay fiziğiyle genişlik, yükseklik ve köşe yuvarlatma hesaplaması
     val isExpanded = visualState == DynamicIslandVisualState.EXPANDED
@@ -177,14 +181,14 @@ fun DynamicGlassIsland(
     )
 
     val targetWidth = when {
-        isExpanded -> 332.dp
-        isAlert -> 228.dp
-        else -> 116.dp
+        isExpanded -> 336.dp
+        isAlert -> 220.dp
+        else -> 82.dp
     }
     val targetHeight = when {
-        isExpanded -> 138.dp
-        isAlert -> 38.dp
-        else -> 28.dp
+        isExpanded -> 136.dp
+        isAlert -> 34.dp
+        else -> 25.dp
     }
     val targetCorner = when {
         isExpanded -> 26.dp
@@ -298,44 +302,29 @@ fun DynamicGlassIsland(
         ) { targetVisual ->
             when (targetVisual) {
                 DynamicIslandVisualState.COMPACT -> {
-                    // Kamera deliğiyle bütünleşen minimalist kompakt kapsül
+                    // Kamera deliğiyle bütünleşen ultra-minimalist sensör kapsülü (durum çubuğu pil %'sini tekrar etmez!)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 10.dp),
+                            .padding(horizontal = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        // Sol micro sensör / durum noktası
                         Box(
                             modifier = Modifier
-                                .size(7.dp)
+                                .size(6.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (isCharging) Color(0xFF30D158) else colors.textMuted.copy(alpha = 0.5f)
+                                    if (isCharging) Color(0xFF30D158) else colors.accentCyan.copy(alpha = 0.72f)
                                 )
                         )
-
-                        // Sağ pil / seviye özeti
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Text(
-                                text = "%$batteryPercent",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (colors.isDark) Color(0xFFF1F5F9) else Color(0xFF0F172A)
-                            )
-                            if (isCharging) {
-                                Icon(
-                                    imageVector = Icons.Rounded.BatteryChargingFull,
-                                    contentDescription = null,
-                                    tint = Color(0xFF30D158),
-                                    modifier = Modifier.size(11.dp)
-                                )
-                            }
-                        }
+                        Box(
+                            modifier = Modifier
+                                .width(18.dp)
+                                .height(3.dp)
+                                .clip(CircleShape)
+                                .background(colors.textMuted.copy(alpha = 0.42f))
+                        )
                     }
                 }
 
@@ -343,7 +332,6 @@ fun DynamicGlassIsland(
                 DynamicIslandVisualState.ALERT_VOLUME,
                 DynamicIslandVisualState.ALERT_BRIGHTNESS,
                 DynamicIslandVisualState.ALERT_THEME -> {
-                    // Canlı bildirim / geçiş uyarısı modu
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -358,7 +346,7 @@ fun DynamicGlassIsland(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(22.dp)
+                                    .size(20.dp)
                                     .clip(CircleShape)
                                     .background(alertAccentColor.copy(alpha = 0.22f)),
                                 contentAlignment = Alignment.Center
@@ -367,7 +355,7 @@ fun DynamicGlassIsland(
                                     imageVector = alertIcon,
                                     contentDescription = null,
                                     tint = alertAccentColor,
-                                    modifier = Modifier.size(14.dp)
+                                    modifier = Modifier.size(13.dp)
                                 )
                             }
                             Text(
@@ -380,18 +368,17 @@ fun DynamicGlassIsland(
                             )
                         }
 
-                        // Mini progress kapsülü
                         Box(
                             modifier = Modifier
-                                .width(34.dp)
-                                .height(6.dp)
+                                .width(32.dp)
+                                .height(5.dp)
                                 .clip(RoundedCornerShape(3.dp))
                                 .background(colors.surfaceSubtleFill)
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(alertProgressFraction)
-                                    .height(6.dp)
+                                    .height(5.dp)
                                     .clip(RoundedCornerShape(3.dp))
                                     .background(alertAccentColor)
                             )
@@ -400,14 +387,12 @@ fun DynamicGlassIsland(
                 }
 
                 DynamicIslandVisualState.EXPANDED -> {
-                    // Genişletilmiş interaktif buzlu cam mikro kontrol kartı
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        // Üst Başlık Satırı
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -421,11 +406,7 @@ fun DynamicGlassIsland(
                                     modifier = Modifier
                                         .size(24.dp)
                                         .clip(CircleShape)
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(HnmPalette.AccentBlue, HnmPalette.AccentCyan)
-                                            )
-                                        ),
+                                        .background(HnmPalette.AccentBlue),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -447,7 +428,6 @@ fun DynamicGlassIsland(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                // Pil durumu hapı
                                 Row(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(12.dp))
@@ -472,7 +452,6 @@ fun DynamicGlassIsland(
                                     )
                                 }
 
-                                // Kapatma butonu
                                 Box(
                                     modifier = Modifier
                                         .size(24.dp)
@@ -494,13 +473,11 @@ fun DynamicGlassIsland(
                             }
                         }
 
-                        // Alt Hızlı Aksiyon Satırı
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Görünüm Modu Değiştirme Butonu
                             Row(
                                 modifier = Modifier
                                     .weight(1f)
@@ -529,7 +506,28 @@ fun DynamicGlassIsland(
                                 )
                             }
 
-                            // Bildirim Merkezi Kısayolu
+                            if (onOpenOptimizer != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(42.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(HnmPalette.SuccessGreen.copy(alpha = 0.22f))
+                                        .clickable {
+                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            visualState = DynamicIslandVisualState.COMPACT
+                                            onOpenOptimizer()
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                        contentDescription = "Optimizer ve Hoparlör Testi",
+                                        tint = HnmPalette.SuccessGreen,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+
                             Box(
                                 modifier = Modifier
                                     .size(42.dp)
@@ -550,16 +548,11 @@ fun DynamicGlassIsland(
                                 )
                             }
 
-                            // Denetim Merkezi Kısayolu
                             Box(
                                 modifier = Modifier
                                     .size(42.dp)
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(HnmPalette.AccentBlue, HnmPalette.AccentCyan)
-                                        )
-                                    )
+                                    .background(HnmPalette.AccentBlue)
                                     .clickable {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         visualState = DynamicIslandVisualState.COMPACT

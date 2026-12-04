@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.BatteryManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,7 +34,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,16 +44,17 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.ui.text.TextStyle
 import com.hnmlabs.hnmui.core.system.DeviceSystemController
 import com.hnmlabs.hnmui.ui.theme.HnmPalette
+import com.hnmlabs.hnmui.ui.theme.LocalMinimal60HzMode
+import com.hnmlabs.hnmui.ui.theme.MinimalWallpaperLabelShadow
 import com.hnmlabs.hnmui.ui.theme.WallpaperLabelShadow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -63,7 +63,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
- * One UI sistem durum çubuğu gizlendiğinde HNMUI iOS durum çubuğunun ayrıldığı güvenli üst yükseklik.
+ * Sistem durum çubuğu gizlendiğinde HNMUI iOS durum çubuğunun ayrıldığı güvenli üst yükseklik.
  */
 val LocalHnmTopBarHeight = compositionLocalOf { 0.dp }
 
@@ -80,13 +80,17 @@ fun Modifier.hnmSafeTopPadding(): Modifier = composed {
 }
 
 /**
- * Samsung One UI durum çubuğu ikonları yerine ana ekranın en üstünde yer alan minimalist iOS Durum Çubuğu.
- * - Sol yarı (tam genişlik dokunma/çekme alanı): Canlı saat -> HNM Bildirim Merkezi
- * - Sağ yarı (tam genişlik dokunma/çekme alanı): Hücresel + Wi-Fi + iOS Pil + tutamaç -> Denetim Merkezi
+ * Ana ekranın en üstünde yer alan minimalist, merkez kamera deliği (Redmi Note 10 punch-hole)
+ * korumalı iOS Durum Çubuğu.
+ *
+ * Pil durumu doğrudan kök [LauncherScreen]'den paylaşılarak mükerrer BroadcastReceiver tahsisi
+ * ortadan kaldırılmıştır.
  */
 @Composable
 fun HnmIosStatusBar(
     visible: Boolean,
+    batteryPercent: Int,
+    isCharging: Boolean,
     onTapLeftNotifications: () -> Unit,
     onTapRightControlCenter: () -> Unit,
     modifier: Modifier = Modifier
@@ -95,62 +99,36 @@ fun HnmIosStatusBar(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val minimal60Hz = LocalMinimal60HzMode.current
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
 
     var timeText by remember { mutableStateOf(LocalTime.now().format(timeFormatter)) }
-    var batteryPercent by remember { mutableIntStateOf(100) }
-    var isCharging by remember { mutableStateOf(false) }
     var isWifi by remember { mutableStateOf(true) }
 
-    suspend fun refreshStatusSuspend(batteryIntent: Intent? = null) {
+    suspend fun refreshConnectivityAndClock() {
         val formattedTime = LocalTime.now().format(timeFormatter)
-        val (wifiState, pct, charging) = withContext(Dispatchers.IO) {
-            val net = DeviceSystemController.readConnectivitySnapshot(context)
-            val sticky = batteryIntent ?: runCatching {
-                context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            }.getOrNull()
-
-            var resolvedPct = batteryPercent
-            var resolvedCharging = isCharging
-            if (sticky != null) {
-                val level = sticky.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-                val scale = sticky.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
-                if (level >= 0) {
-                    resolvedPct = ((level * 100f) / scale).toInt().coerceIn(0, 100)
-                }
-                val status = sticky.getIntExtra(
-                    BatteryManager.EXTRA_STATUS,
-                    BatteryManager.BATTERY_STATUS_UNKNOWN
-                )
-                resolvedCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                    status == BatteryManager.BATTERY_STATUS_FULL
-            }
-            Triple(net.isWifiConnected, resolvedPct, resolvedCharging)
+        val wifiState = withContext(Dispatchers.IO) {
+            DeviceSystemController.readConnectivitySnapshot(context).isWifiConnected
         }
         timeText = formattedTime
         isWifi = wifiState
-        batteryPercent = pct
-        isCharging = charging
     }
 
     LaunchedEffect(context) {
-        refreshStatusSuspend()
+        refreshConnectivityAndClock()
     }
 
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
-                val batIntent = intent?.takeIf { it.action == Intent.ACTION_BATTERY_CHANGED }
-                scope.launch {
-                    refreshStatusSuspend(batteryIntent = batIntent)
-                }
+                timeText = LocalTime.now().format(timeFormatter)
             }
         }
 
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_TIME_CHANGED)
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
-            addAction(Intent.ACTION_BATTERY_CHANGED)
         }
         val registered = runCatching {
             ContextCompat.registerReceiver(
@@ -165,18 +143,11 @@ fun HnmIosStatusBar(
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
         val networkCallback = object : android.net.ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: android.net.Network) {
-                scope.launch { refreshStatusSuspend() }
+                scope.launch { refreshConnectivityAndClock() }
             }
 
             override fun onLost(network: android.net.Network) {
-                scope.launch { refreshStatusSuspend() }
-            }
-
-            override fun onCapabilitiesChanged(
-                network: android.net.Network,
-                networkCapabilities: android.net.NetworkCapabilities
-            ) {
-                scope.launch { refreshStatusSuspend() }
+                scope.launch { refreshConnectivityAndClock() }
             }
         }
         val networkRegistered = if (connectivityManager != null) {
@@ -199,7 +170,7 @@ fun HnmIosStatusBar(
     }
 
     val cutoutPadding = WindowInsets.displayCutout.asPaddingValues()
-    val barHeight: Dp = max(cutoutPadding.calculateTopPadding(), 42.dp)
+    val barHeight: Dp = max(cutoutPadding.calculateTopPadding(), 40.dp)
 
     Row(
         modifier = modifier
@@ -209,7 +180,7 @@ fun HnmIosStatusBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Sol yarı: Tam genişlik Bildirim Merkezi dokunma & çekme hedefi
+        // Sol bölge: Bildirim Merkezi dokunma & çekme alanı
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -230,12 +201,15 @@ fun HnmIosStatusBar(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.2).sp,
-                    shadow = WallpaperLabelShadow
+                    shadow = if (minimal60Hz) MinimalWallpaperLabelShadow else WallpaperLabelShadow
                 )
             )
         }
 
-        // Sağ yarı: Tam genişlik Denetim Merkezi dokunma & çekme hedefi
+        // Merkez kamera deliği (Redmi Note 10 M2101K7AG punch-hole) güvenlik boşluğu
+        Spacer(modifier = Modifier.width(84.dp))
+
+        // Sağ bölge: Denetim Merkezi dokunma & çekme alanı
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -272,13 +246,13 @@ fun HnmIosStatusBar(
                     isCharging = isCharging
                 )
             }
-            Spacer(modifier = Modifier.height(2.5.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             Box(
                 modifier = Modifier
-                    .width(28.dp)
-                    .height(2.6.dp)
+                    .width(24.dp)
+                    .height(2.2.dp)
                     .clip(CircleShape)
-                    .background(Color(0x94FFFFFF))
+                    .background(Color(0x88FFFFFF))
             )
         }
     }

@@ -148,13 +148,54 @@ class HomeLayoutRepository(
                 )
             }
 
+            if (!candidate.hasInjectedHnmOptimizerTile) {
+                val optimizerKey = InstalledAppsRepository.HNM_OPTIMIZER_KEY
+                val alreadyPresent = candidate.dock.any { it.stableId == optimizerKey.stableId } ||
+                    candidate.pages.any { page ->
+                        page.items.any { item ->
+                            when (item) {
+                                is HomeGridItem.AppTile -> item.key.stableId == optimizerKey.stableId
+                                is HomeGridItem.FolderTile ->
+                                    item.apps.any { it.stableId == optimizerKey.stableId }
+                            }
+                        }
+                    }
+
+                val updatedPages = if (alreadyPresent) {
+                    candidate.pages
+                } else {
+                    val pages = candidate.pages.toMutableList()
+                    val first = pages.firstOrNull()
+                        ?: HomePageModel(id = "page_1", items = emptyList())
+                    val insertPos = if (first.items.isNotEmpty()) 1 else 0
+                    val nextFirstItems = first.items.toMutableList().apply {
+                        add(insertPos, HomeGridItem.AppTile(optimizerKey))
+                    }
+                    if (pages.isEmpty()) {
+                        pages += first.copy(items = nextFirstItems)
+                    } else {
+                        pages[0] = first.copy(items = nextFirstItems)
+                    }
+                    rebalancePages(
+                        pages = pages,
+                        maxPerPage = (candidate.customization.gridColumns * candidate.customization.gridRows)
+                            .coerceAtLeast(16)
+                    )
+                }
+
+                candidate = candidate.copy(
+                    pages = updatedPages,
+                    hasInjectedHnmOptimizerTile = true
+                )
+            }
+
             val normalized = pruneUninstalledAndNormalize(
                 state = candidate,
                 installedIds = installedIds,
                 maxPerPage = maxPerPage
             )
             if (normalized != existing) {
-                prefs[stateKey] = json.encodeToString(normalized)
+                prefs[stateKey] = encodeAndPrimeCache(normalized)
             }
         }
     }
@@ -904,7 +945,7 @@ class HomeLayoutRepository(
 
             fun pickDockCandidate(keywords: List<String>) {
                 val match = installedApps.firstOrNull { app ->
-                    app.key.stableId != InstalledAppsRepository.HNM_SETTINGS_KEY.stableId &&
+                    !InstalledAppsRepository.isInternalHnmTile(app.key) &&
                         app !in dockCandidates &&
                         keywords.any { kw ->
                             TurkishSearchNormalizer.foldAscii(app.key.packageName).contains(kw) ||
@@ -924,7 +965,7 @@ class HomeLayoutRepository(
             for (app in installedApps) {
                 if (dockCandidates.size >= dockMaxItems) break
                 if (app !in dockCandidates &&
-                    app.key.stableId != InstalledAppsRepository.HNM_SETTINGS_KEY.stableId
+                    !InstalledAppsRepository.isInternalHnmTile(app.key)
                 ) {
                     dockCandidates += app
                 }
@@ -937,7 +978,7 @@ class HomeLayoutRepository(
             val utilityFolderApps = remaining
                 .filter {
                     it.category == AppCategory.UTILITIES &&
-                        it.key.stableId != InstalledAppsRepository.HNM_SETTINGS_KEY.stableId
+                        !InstalledAppsRepository.isInternalHnmTile(it.key)
                 }
                 .take(4)
 
@@ -948,8 +989,9 @@ class HomeLayoutRepository(
             }
 
             val gridItems = ArrayList<HomeGridItem>()
-            // İlk sıraya HNM Ayarlar ikonunu koy
+            // İlk sıraya HNM Ayarlar ve HNM Optimizer (4GB RAM & Hoparlör Stüdyosu) ikonlarını koy
             gridItems += HomeGridItem.AppTile(InstalledAppsRepository.HNM_SETTINGS_KEY)
+            gridItems += HomeGridItem.AppTile(InstalledAppsRepository.HNM_OPTIMIZER_KEY)
 
             if (utilityFolderApps.size >= 2) {
                 gridItems += HomeGridItem.FolderTile(
@@ -961,7 +1003,7 @@ class HomeLayoutRepository(
 
             for (app in remaining) {
                 if (app.key.stableId !in folderAppIds &&
-                    app.key.stableId != InstalledAppsRepository.HNM_SETTINGS_KEY.stableId
+                    !InstalledAppsRepository.isInternalHnmTile(app.key)
                 ) {
                     gridItems += HomeGridItem.AppTile(app.key)
                 }
@@ -984,7 +1026,7 @@ class HomeLayoutRepository(
                 ),
                 QuickNoteItem(
                     id = "welcome_2",
-                    text = "HNM Ayarlar ile 7x7 ızgara, klasör ve Dock boyutunu özelleştir",
+                    text = "HNM Optimizer ile 4GB RAM, 60Hz akıcılık ve stereo hoparlörü test et",
                     isDone = false
                 )
             )
@@ -993,7 +1035,8 @@ class HomeLayoutRepository(
                 dock = dockKeys,
                 pages = pages,
                 quickNotes = defaultNotes,
-                hasInjectedHnmSettingsTile = true
+                hasInjectedHnmSettingsTile = true,
+                hasInjectedHnmOptimizerTile = true
             )
         }
     }

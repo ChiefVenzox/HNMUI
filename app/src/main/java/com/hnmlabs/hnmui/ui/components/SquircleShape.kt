@@ -88,11 +88,22 @@ class SquircleShape(
         return created
     }
 
+    fun clearOutlineCache() {
+        synchronized(outlineCache) {
+            outlineCache.clear()
+        }
+    }
+
     companion object {
         internal const val MAX_CACHED_OUTLINES = 64
         internal val EmptyOutline = Outline.Rectangle(Rect.Zero)
 
-        val Icon = SquircleShape(exponent = 4.4f)
-        val Card = SquircleShape(exponent = 5.2f)
+        val Icon = SquircleShape(exponent = 4.4f, steps = 52)
+        val Card = SquircleShape(exponent = 5.2f, steps = 64)
+
+        fun clearAllCaches() {
+            Icon.clearOutlineCache()
+            Card.clearOutlineCache()
+        }
     }
 }

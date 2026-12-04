@@ -267,9 +267,93 @@ enum class HnmAccentTheme(
 }
 
 /**
- * Kullanıcının HNM Ayarlar içerisinden değiştirebildiği minimalist arayüz,
- * ızgara (7x7'ye kadar), klasör, Dock, görünüm modu, tasarım renk teması,
- * buzlu cam ikon teması ve Akıllı Cam Kapsül (Dynamic Glass Island) tercihleri.
+ * Cihaz donanımına (özellikle 60Hz ekranlı ve 4GB RAM'li Xiaomi Redmi Note 10 M2101K7AG gibi
+ * modeller) göre bellek, animasyon ve GPU katman bütçesini yöneten performans profili:
+ * - AUTO: ≤4.6GB RAM, ≤62Hz ekran veya Redmi Note 10 ailesinde otomatik Minimal 60Hz motorunu açar
+ * - MINIMAL_60HZ: Tek geçişli hafif mat cam, 0 ekran dışı alfa katmanı, sıkıştırılmış ikon belleği ve keskin 60Hz yay fiziği
+ * - RICH_GLASS: Çok katmanlı gradyan cam, derinlik çekilmesi ve tam renk geçiş animasyonları (8GB+ / 120Hz)
+ */
+@Serializable
+enum class HnmPerformanceProfile(
+    val titleTr: String,
+    val shortTitleTr: String,
+    val descriptionTr: String
+) {
+    @SerialName("auto")
+    AUTO(
+        titleTr = "Akıllı Otomatik",
+        shortTitleTr = "Otomatik",
+        descriptionTr = "4GB RAM veya 60Hz ekran algılandığında hafif bellek ve akıcı kare hızı motorunu otomatik açar"
+    ),
+
+    @SerialName("minimal_60hz")
+    MINIMAL_60HZ(
+        titleTr = "4GB Minimal & 60Hz Akıcı",
+        shortTitleTr = "Minimal 60Hz",
+        descriptionTr = "Redmi Note 10 (60Hz / 4GB RAM) odaklı ultra düşük RAM, sıfır takılma ve hafif mat cam arayüzü"
+    ),
+
+    @SerialName("rich_glass")
+    RICH_GLASS(
+        titleTr = "Zengin Cam (120Hz+)",
+        shortTitleTr = "Zengin Cam",
+        descriptionTr = "Tam katmanlı gradyan cam yansımaları ve geniş arka plan derinlik efektleri"
+    );
+
+    fun nextProfile(): HnmPerformanceProfile = when (this) {
+        AUTO -> MINIMAL_60HZ
+        MINIMAL_60HZ -> RICH_GLASS
+        RICH_GLASS -> AUTO
+    }
+}
+
+/**
+ * Uygulama içi Ses & Hoparlör Optimizer için donanımsal akustik güçlendirme profilleri.
+ */
+@Serializable
+enum class AudioEnhancerPreset(
+    val titleTr: String,
+    val shortTitleTr: String,
+    val gainMb: Int,
+    val descriptionTr: String
+) {
+    @SerialName("natural")
+    NATURAL(
+        titleTr = "Standart Doğal",
+        shortTitleTr = "Doğal",
+        gainMb = 0,
+        descriptionTr = "Ek kazanç uygulanmadan saf donanım ses çıkışı"
+    ),
+
+    @SerialName("clear_vocal")
+    CLEAR_VOCAL(
+        titleTr = "Net Vokal & Konuşma",
+        shortTitleTr = "Net Vokal",
+        gainMb = 320,
+        descriptionTr = "Görüşme, podcast ve videolarda konuşma anlaşılırlığını öne çıkarır"
+    ),
+
+    @SerialName("stereo_boost")
+    STEREO_BOOST(
+        titleTr = "Stereo Hoparlör Gücü",
+        shortTitleTr = "Stereo Güç",
+        gainMb = 620,
+        descriptionTr = "Çift hoparlörlü cihazlarda (Redmi Note 10 vb.) dengeli ve dolgun ses sahnesi"
+    ),
+
+    @SerialName("max_loudness")
+    MAX_LOUDNESS(
+        titleTr = "Yüksek Ses & Dış Mekan",
+        shortTitleTr = "Maks Ses",
+        gainMb = 920,
+        descriptionTr = "Gürültülü ortamlarda güvenli tavan sınırıyla maksimum hoparlör yüksekliği"
+    )
+}
+
+/**
+ * Kullanıcının HNM Ayarlar ve HNM Optimizer içerisinden değiştirebildiği minimalist arayüz,
+ * ızgara (7x7'ye kadar), klasör, Dock, görünüm modu, tasarım renk teması, 4GB/60Hz performans
+ * profili, AMOLED saf siyah modu ve akustik ses iyileştirici tercihleri.
  */
 @Immutable
 @Serializable
@@ -294,7 +378,10 @@ data class LauncherCustomizationSettings(
     val dynamicIslandEnabled: Boolean = true,
     val allowScreenRotation: Boolean = true,
     val tabletLandscapeColumns: Int = 6,
-    val tabletLandscapeRows: Int = 4
+    val tabletLandscapeRows: Int = 4,
+    val performanceProfile: HnmPerformanceProfile = HnmPerformanceProfile.AUTO,
+    val amoledPitchBlackMode: Boolean = false,
+    val audioEnhancerPreset: AudioEnhancerPreset = AudioEnhancerPreset.NATURAL
 )
 
 /**
@@ -309,7 +396,8 @@ data class PersistedHomeState(
     val boundWidgetIds: List<Int> = emptyList(),
     val launchCounts: Map<String, Int> = emptyMap(),
     val customization: LauncherCustomizationSettings = LauncherCustomizationSettings(),
-    val hasInjectedHnmSettingsTile: Boolean = false
+    val hasInjectedHnmSettingsTile: Boolean = false,
+    val hasInjectedHnmOptimizerTile: Boolean = false
 )
 
 /**

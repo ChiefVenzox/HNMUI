@@ -217,6 +217,7 @@ fun AppIconTile(
         }
 
         if (showLabel) {
+            val minimal60Hz = com.hnmlabs.hnmui.ui.theme.LocalMinimal60HzMode.current
             val isCompact = iconSize <= 44.dp
             Spacer(modifier = Modifier.height(if (isCompact) 2.dp else 4.dp))
             val baseStyle = MaterialTheme.typography.labelMedium
@@ -229,7 +230,11 @@ fun AppIconTile(
                 baseStyle.copy(
                     fontSize = if (isCompact) 10.sp else baseStyle.fontSize,
                     color = colors.onWallpaperPrimary,
-                    shadow = WallpaperLabelShadow
+                    shadow = if (minimal60Hz) {
+                        com.hnmlabs.hnmui.ui.theme.MinimalWallpaperLabelShadow
+                    } else {
+                        WallpaperLabelShadow
+                    }
                 )
             }
             Text(
@@ -451,6 +456,10 @@ fun AppSquircleArtwork(
 
 /**
  * Ana ekrandaki 2x2 veya 3x3 mini önizlemeli buzlu cam klasör kutucuğu.
+ *
+ * KRİTİK 60Hz DÜZELTMESİ:
+ * InfiniteTransition yalnızca [isDropTargetHighlighted] true iken (klasör üstüne ikon sürüklenirken)
+ * oluşturulur; boşta beklerken 0 Choreographer kare uyanması ve 0 CPU/GPU tüketimi sağlar!
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -471,6 +480,7 @@ fun FolderIconTile(
     val haptics = LocalHapticFeedback.current
     val jigglePhaseState = LocalEditJigglePhase.current
     val colors = HnmTheme.colors
+    val minimal60Hz = com.hnmlabs.hnmui.ui.theme.LocalMinimal60HzMode.current
 
     val folderPhaseRad = remember(folder.id) {
         (((folder.id.hashCode() and 0x7FFFFFFF) % 360) * (PI / 180.0)).toFloat()
@@ -478,16 +488,21 @@ fun FolderIconTile(
 
     val gridN = previewColumns.coerceIn(2, 3)
 
-    val pulseTransition = rememberInfiniteTransition(label = "folderDropHighlightPulse")
-    val pulseGlow by pulseTransition.animateFloat(
-        initialValue = 0.40f,
-        targetValue = 0.95f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "folderPulseGlow"
-    )
+    val pulseGlow = if (isDropTargetHighlighted) {
+        val pulseTransition = rememberInfiniteTransition(label = "folderDropHighlightPulse")
+        val animated by pulseTransition.animateFloat(
+            initialValue = 0.40f,
+            targetValue = 0.95f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 600, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "folderPulseGlow"
+        )
+        animated
+    } else {
+        0f
+    }
 
     val folderLayerAndClickMod = if (enableInternalClickHandling) {
         val interactionSource = remember { MutableInteractionSource() }
@@ -606,20 +621,21 @@ fun FolderIconTile(
                         }
                     }
 
-                    // Prizmatik cam üst ışık yansıması
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(SquircleShape.Icon)
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.White.copy(alpha = if (colors.isDark) 0.08f else 0.16f),
-                                        Color.Transparent
+                    if (!minimal60Hz) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(SquircleShape.Icon)
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.White.copy(alpha = if (colors.isDark) 0.08f else 0.16f),
+                                            Color.Transparent
+                                        )
                                     )
                                 )
-                            )
-                    )
+                        )
+                    }
                 }
             }
 
@@ -641,7 +657,11 @@ fun FolderIconTile(
                 style = baseStyle.copy(
                     fontSize = if (isCompact) 10.sp else baseStyle.fontSize,
                     color = colors.onWallpaperPrimary,
-                    shadow = WallpaperLabelShadow
+                    shadow = if (minimal60Hz) {
+                        com.hnmlabs.hnmui.ui.theme.MinimalWallpaperLabelShadow
+                    } else {
+                        WallpaperLabelShadow
+                    }
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
