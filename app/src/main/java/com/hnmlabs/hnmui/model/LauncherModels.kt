@@ -370,7 +370,9 @@ data class LauncherCustomizationSettings(
     val glassOpacityPercent: Int = 100,
     val interceptSystemSettingsApp: Boolean = true,
     val hapticFeedbackEnabled: Boolean = true,
-    val useIosStatusBar: Boolean = true,
+    // Varsayılan sistem çubuğu, uygulama içlerinde de aynı bildirim panelini açar.
+    // Eski useIosStatusBar alanı JSON okunurken yok sayılır; yükseltmeler de bu güvenli moda geçer.
+    val useCustomStatusBar: Boolean = false,
     val themeMode: HnmThemeMode = HnmThemeMode.SYSTEM,
     val accentTheme: HnmAccentTheme = HnmAccentTheme.SAPPHIRE,
     val iconTintStyle: IconTintStyle = IconTintStyle.ORIGINAL,

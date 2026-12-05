@@ -5,7 +5,7 @@
 **iOS Simplicity Meets Android Freedom — Frosted-Glass 120 FPS Home Launcher**  
 **iOS Sadeliği, Android Özgürlüğüyle Buluştu — Buzlu Cam Dokulu 120 FPS Ana Ekran**
 
-[![Latest Release](https://img.shields.io/badge/release-v0.3.11-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
+[![Latest Release](https://img.shields.io/badge/release-v0.3.12-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
 [![CI & Secret Audit](https://img.shields.io/github/actions/workflow/status/ChiefVenzox/HNMUI/android-ci.yml?branch=main&style=for-the-badge&label=CI%20%26%20Security)](https://github.com/ChiefVenzox/HNMUI/actions)
 [![Android](https://img.shields.io/badge/Android-9.0%2B%20(API%2028--35)-30D158?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Offline First](https://img.shields.io/badge/Privacy-Zero%20Internet-10B981?style=for-the-badge)](SECURITY.md)
@@ -18,12 +18,12 @@
 ---
 
 > [!TIP]
-> ### 📦 Son Güncel APK / Latest APK (`v0.3.11`)
-> - **⬇️ HNMUI 0.3.11:** [**HNMUI-latest.apk İndir / Download**](releases/HNMUI-latest.apk) — gives the Notification Center cleaner, lighter sections and compact notification rows.
-> - **📌 Sürüm sabit / Versioned:** [**HNMUI-v0.3.11.apk İndir / Download**](releases/HNMUI-v0.3.11.apk)
-> - **📁 Önceki sürüm / Previous release (`v0.3.10`):** [**HNMUI-v0.3.10.apk**](releases/HNMUI-v0.3.10.apk)
+> ### 📦 Son Güncel APK / Latest APK (`v0.3.12`)
+> - **⬇️ HNMUI 0.3.12:** [**HNMUI-latest.apk İndir / Download**](releases/HNMUI-latest.apk) — opens the same system notification shade from the top edge on Home and inside apps.
+> - **📌 Sürüm sabit / Versioned:** [**HNMUI-v0.3.12.apk İndir / Download**](releases/HNMUI-v0.3.12.apk)
+> - **📁 Önceki sürüm / Previous release (`v0.3.11`):** [**HNMUI-v0.3.11.apk**](releases/HNMUI-v0.3.11.apk)
 >
-> No release keystore is configured, so the 0.3.11 APK uses the same development signing key as 0.3.10 through 0.3.7. It can update those versions in place, but its signature differs from 0.3.6. Uninstalling 0.3.6 may erase app data. / Yayın anahtarı yapılandırılmadığından 0.3.11, 0.3.10–0.3.7 ile aynı geliştirme anahtarıyla imzalıdır; 0.3.6'nın üzerine doğrudan kurulamaz.
+> No release keystore is configured, so the 0.3.12 APK uses the same development signing key as 0.3.11 through 0.3.7. It can update those versions in place, but its signature differs from 0.3.6. Uninstalling 0.3.6 may erase app data. / Yayın anahtarı yapılandırılmadığından 0.3.12, 0.3.11–0.3.7 ile aynı geliştirme anahtarıyla imzalıdır; 0.3.6'nın üzerine doğrudan kurulamaz.
 
 ---
 
@@ -40,20 +40,18 @@
 - **Tablet & Horizontal Landscape Adaptation:** Fluid auto-rotation across portrait and landscape, responsive 6x4 landscape grid, iPadOS-style centered floating glass Dock, 2-column Today View dashboard, and responsive 3-4 category columns in App Library.
 - **System-Adaptive Light & Dark Glass Engine (`SYSTEM` / `LIGHT` / `DARK`):** Automatically tracks Android's Dark & Light mode live without restarting, or lets you switch manually from Control Center and HNM Settings with smooth transitions between **Midnight Dark Glass** and **Daylight Pearlescent Glass**.
 - **60Hz–120Hz Calibrated Refresh Rate & Calm Minimalist Motion:** Locks onto the optimal display refresh rate via `HighRefreshRateHelper`, applying critically-damped zero-tail 60Hz springs on 60Hz panels and full high-refresh spring physics on 90Hz/120Hz/144Hz panels.
-- **Center Punch-Hole Safe iOS Status Bar + Zero-Miss Dual Top Pull-Down Shades:** Hides OEM status bars on the Home Screen in favor of `HnmIosStatusBar` with cutout-aware `86dp+` pull zones and diagonal thumb-arc recognition:
-  - **Top-Right / Right-Edge Pull-Down → Control Center:** Vertical Brightness & Volume bars, Optimizer shortcut, Live Appearance Mode switcher (`Auto` / `Light` / `Dark`), Flashlight, Rotation Lock, Media controls, and Connectivity pods.
-  - **Top-Left Pull-Down → HNM Notification & Cover Sheet:** Large iOS typography clock & date, live battery/ringer pills, notification cards, instant reminders, and Flashlight/Camera quick buttons.
+- **Consistent Android Notification Shade + Optional HNM Home Panels:** The native status bar and notification shade are enabled by default on the Home Screen and inside apps. Swipe down from the middle-right or middle-left of a Home page to open HNM Control Center or HNM Notification Center. The HNM status bar is an optional Home-only setting; enabling it restores top-edge HNM gestures on Home, while Android still owns the shade inside other apps.
 - **SpringBoard Drag & Drop (Home Grid + Folders + Dock In/Out):** Long-press and move any icon to seamlessly transition into live dragging — reorder across pages (with edge auto-pagination), drop onto apps/folders, **drag apps into the Dock** (with smart full-Dock swap), and **drag apps out of the Dock** back onto the Home Screen.
 - **Built-in iOS-Style HNM Settings:** Complete frosted-glass **HNM Settings** suite (*Optimizer*, *Battery & Health*, *Display & Brightness*, *Sounds & Haptics*, *Storage*, *Wi-Fi & Connectivity*, *Apps*, *General & RAM*), automatically intercepting the stock Settings icon.
 - **Minimalist Customization Studio (`4×4` up to `7×7`):** Customize Home Screen grids up to **`7×7`**, expanded Folder grids from `3×3` up to **`7×7`**, folder cover mini-previews (`2×2` / `3×3`), Appearance Mode (`System` / `Light` / `Dark`), icon size, label visibility, glass opacity, and **Dock size (`75%–125%`) & icon capacity (`3–7` icons)**.
 - **Zero-Copy Live System Wallpaper & 3-Plane Navigation:** Today View (`Page 0` with Quick Notes, Optimizer card & Android `AppWidgetHost`), Paged Home Screen (`4×4`–`7×7`), and automatic **App Library (`Page N+1`)**.
 
-### 📦 Download & Installation (`v0.3.11`)
+### 📦 Download & Installation (`v0.3.12`)
 
-Download the latest 0.3.11 APK directly:
+Download the latest 0.3.12 APK directly:
 - **[Latest APK: `HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
-- **[Versioned APK (`v0.3.11`): `HNMUI-v0.3.11.apk`](releases/HNMUI-v0.3.11.apk)**
-- **[Previous release (`v0.3.10`): `HNMUI-v0.3.10.apk`](releases/HNMUI-v0.3.10.apk)**
+- **[Versioned APK (`v0.3.12`): `HNMUI-v0.3.12.apk`](releases/HNMUI-v0.3.12.apk)**
+- **[Previous release (`v0.3.11`): `HNMUI-v0.3.11.apk`](releases/HNMUI-v0.3.11.apk)**
 - After installing, tap **"Set as Default" / "Ayarla"** at the top of the Home Screen and select **HNMUI** as your Default Home App.
 
 ### 🏗️ Architecture & Build Variants
@@ -110,16 +108,16 @@ Requires **JDK 17+** and **Android SDK 35**.
 - **4GB RAM Minimalist Motor & 60Hz Sıfır Donma Mimarisi (`Redmi Note 10 M2101K7AG` Uyumlu):** `DevicePerformanceAdvisor` ile ≤4.6GB RAM, 60Hz AMOLED paneller ve Redmi Note 10 ailesini otomatik tanır; tek geçişli **Minimal Mat Cam**, **Super AMOLED Saf Siyah (`#000000`)**, sıfır offscreen GPU katmanı (`beyondViewportPageCount = 0`), `8 MB` bayt-sınırlı yoğunluk uyumlu ikon önbelleği (`%46` daha düşük RAM) ve sistem `onTrimMemory` desteğiyle takılmasız akıcılık sunar.
 - **Uygulama İçi "HNM Optimizer" & Stereo Hoparlör / Donanım Stüdyosu (`%100 Çevrimdışı`):** Tek dokunuşla arka plan doku/RAM sıkıştırması, **Sol/Sağ Stereo Hoparlör**, **İç Ahize**, **125 Hz Bas / 1 kHz Vokal / 6 kHz Tiz** ses testleri, **165 Hz Akustik Hoparlör Toz/Nem Temizleyici**, donanımsal `LoudnessEnhancer` ses güçlendirici ve canlı `Choreographer` **60Hz FPS / Çoklu Dokunuş / Titreşim** testlerini içerir.
 - **Sistem Uyumlu Açık & Koyu Cam Motoru (`Otomatik` / `Açık` / `Koyu`):** Android sisteminin Açık/Koyu modunu yeniden başlatma gerektirmeden canlı takip eder; **Sedefli Açık Cam** ile **Gece Koyu Cam** arasında akıcı geçiş sunar ve Denetim Merkezi / HNM Ayarlar içinden anında değiştirilebilir.
-- **Merkez Kamera Deliği Korumalı iOS Durum Çubuğu + Kesintisiz Sağ Üst Denetim Merkezi & Sol Üst Bildirim Merkezi:** Ana ekranda OEM üst çubuğunu gizleyerek nokta kamera uyumlu kendi iOS durum çubuğunu sunar; sağ üstten çekince **Denetim Merkezi** (Parlaklık, Ses, Optimizer, Görünüm Modu, Fener, Yön Kilidi), sol üstten çekince **HNM Bildirim & Özet Merkezi** açılır.
+- **Tutarlı Sistem Bildirim Paneli + İsteğe Bağlı HNM Panelleri:** Üstten kaydırma varsayılan olarak ana ekranda ve uygulamalarda aynı Android/One UI panelini açar. Ana ekranın orta-sağından aşağı çekince HNM Denetim Merkezi, orta-solundan çekince HNM Bildirim Merkezi açılır. HNM durum çubuğu ayarlardan isteğe bağlı açılabilir; bu mod yalnızca ana ekranı etkiler.
 - **Sürükle-Bırak (Izgara + Klasör + Dock'a Ekle / Dock'tan Çıkar):** Herhangi bir ikona basılı tutup parmağınızı kaydırarak uygulamaları sayfalar arasında taşıyabilir, klasöre bırakabilir, **alt Dock'a sürükleyip sabitleyebilir** veya **Dock'tan sürükleyip ana ekrana çıkarabilirsiniz**.
 - **Dahili "HNM Ayarlar" Uygulaması:** Optimizer, pil sağlığı ve sıcaklığı (`°C`), ekran parlaklığı, görünüm modu, ses profilleri, depolama, RAM ve `7×7`'ye kadar ızgara/klasör ile Dock boyutu (`%75–%125`) özelleştirmelerini tek çatı altında sunar.
 
-### 📦 İndirme ve Kurulum (`v0.3.11`)
+### 📦 İndirme ve Kurulum (`v0.3.12`)
 
-Son güncel sürüm 0.3.11’i doğrudan indirebilirsiniz:
+Son güncel sürüm 0.3.12'yi doğrudan indirebilirsiniz:
 - **[Son Güncel APK: `HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
-- **[Sürüm Sabit APK (`v0.3.11`): `HNMUI-v0.3.11.apk`](releases/HNMUI-v0.3.11.apk)**
-- **[Önceki sürüm (`v0.3.10`): `HNMUI-v0.3.10.apk`](releases/HNMUI-v0.3.10.apk)**
+- **[Sürüm Sabit APK (`v0.3.12`): `HNMUI-v0.3.12.apk`](releases/HNMUI-v0.3.12.apk)**
+- **[Önceki sürüm (`v0.3.11`): `HNMUI-v0.3.11.apk`](releases/HNMUI-v0.3.11.apk)**
 - Kurulumdan sonra ana ekranın üstündeki **"Ayarla"** çubuğuna dokunup varsayılan ana ekran uygulaması olarak **HNMUI**'yi seçmeniz yeterlidir.
 
 ### 🛠️ Kaynak Koddan Derleme

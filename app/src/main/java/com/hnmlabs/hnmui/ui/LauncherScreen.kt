@@ -123,7 +123,8 @@ internal fun classifyDownwardPull(
     spotlightThresholdPx: Float,
     touchSlopPx: Float,
     isOnHomePages: Boolean,
-    isEditMode: Boolean
+    isEditMode: Boolean,
+    useCustomTopBar: Boolean = true
 ): DownwardPullAction {
     val absDx = abs(dx)
     val absDy = abs(dy)
@@ -135,6 +136,8 @@ internal fun classifyDownwardPull(
 
     // 1) Üst Durum Çubuğu & Kamera Çentiği Şeridi (Today View, Ana Ekran, App Library ve Düzenleme dahil TÜM sayfalarda aktif!)
     if (startY <= effectiveTopStripPx) {
+        // Sistem modu açıkken üst kenar One UI / Android'e aittir.
+        if (!useCustomTopBar) return DownwardPullAction.ABORT
         if (absDx > touchSlopPx * 2.8f && absDx > absDy * 2.0f) {
             return DownwardPullAction.ABORT
         }
@@ -430,6 +433,7 @@ fun LauncherScreen(
     val latestAnyOverlayOpen by rememberUpdatedState(anyOverlayOpen)
     val latestIsOnHomePages by rememberUpdatedState(isOnHomeScreenPages)
     val latestIsEditMode by rememberUpdatedState(state.isEditMode)
+    val latestUseCustomTopBar by rememberUpdatedState(state.customization.useCustomStatusBar)
 
     val latestHomePages by rememberUpdatedState(state.homePages)
     val latestDockSize by rememberUpdatedState(state.dockApps.size)
@@ -468,7 +472,7 @@ fun LauncherScreen(
     CompositionLocalProvider(
         LocalHapticFeedback provides haptics,
         LocalGlassOpacityFactor provides state.gridSpec.glassOpacityFactor,
-        LocalHnmTopBarHeight provides if (state.customization.useIosStatusBar) 40.dp else 0.dp,
+        LocalHnmTopBarHeight provides if (state.customization.useCustomStatusBar) 40.dp else 0.dp,
         LocalEditJigglePhase provides sharedJigglePhaseState,
         LocalIconTintStyle provides state.customization.iconTintStyle,
         LocalIconAccentColor provides state.customization.iconAccentColorRgb
@@ -523,7 +527,8 @@ fun LauncherScreen(
                                 spotlightThresholdPx = spotlightThresholdPx,
                                 touchSlopPx = touchSlop,
                                 isOnHomePages = latestIsOnHomePages,
-                                isEditMode = latestIsEditMode
+                                isEditMode = latestIsEditMode,
+                                useCustomTopBar = latestUseCustomTopBar
                             )
 
                             when (action) {
@@ -715,7 +720,7 @@ fun LauncherScreen(
                 val hideTopChrome = state.isHnmSettingsOpen || state.isHnmOptimizerOpen
 
                 HnmIosStatusBar(
-                    visible = state.customization.useIosStatusBar && !hideTopChrome,
+                    visible = state.customization.useCustomStatusBar && !hideTopChrome,
                     batteryPercent = liveBatteryPercent,
                     isCharging = liveIsCharging,
                     onTapLeftNotifications = viewModel::openNotificationCenter,
@@ -723,7 +728,9 @@ fun LauncherScreen(
                     modifier = Modifier.align(Alignment.TopCenter)
                 )
 
-                if (state.customization.dynamicIslandEnabled && !hideTopChrome) {
+                if (state.customization.useCustomStatusBar &&
+                    state.customization.dynamicIslandEnabled && !hideTopChrome
+                ) {
                     DynamicGlassIsland(
                         batteryPercent = liveBatteryPercent,
                         isCharging = liveIsCharging,

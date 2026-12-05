@@ -49,6 +49,19 @@ class LauncherCoreTest {
     }
 
     @Test
+    fun `legacy custom status bar preference migrates to consistent system shade`() {
+        val legacy = """{"useIosStatusBar":true,"dynamicIslandEnabled":true}"""
+        val restored = Json { ignoreUnknownKeys = true }
+            .decodeFromString<LauncherCustomizationSettings>(legacy)
+        assertFalse(restored.useCustomStatusBar)
+        assertTrue(restored.dynamicIslandEnabled)
+
+        val optedIn = restored.copy(useCustomStatusBar = true)
+        assertTrue(Json.decodeFromString<LauncherCustomizationSettings>(Json.encodeToString(optedIn))
+            .useCustomStatusBar)
+    }
+
+    @Test
     fun `phone screen resolves to active 4x6 phone grid`() {
         val spec = FormFactorPolicy.resolve(
             smallestScreenWidthDp = 392,
@@ -713,6 +726,33 @@ class LauncherCoreTest {
                 isEditMode = false
             )
         )
+    }
+
+    @Test
+    fun `system shade mode leaves top edge to Android while home gestures remain available`() {
+        fun pull(x: Float, y: Float, home: Boolean) = com.hnmlabs.hnmui.ui.classifyDownwardPull(
+            startX = x,
+            startY = y,
+            dx = 0f,
+            dy = 90f,
+            rootWidthPx = 1080f,
+            rootHeightPx = 2400f,
+            effectiveTopStripPx = 128f,
+            topPullThresholdPx = 42f,
+            homePullThresholdPx = 72f,
+            spotlightThresholdPx = 96f,
+            touchSlopPx = 24f,
+            isOnHomePages = home,
+            isEditMode = false,
+            useCustomTopBar = false
+        )
+
+        assertEquals(com.hnmlabs.hnmui.ui.DownwardPullAction.ABORT, pull(100f, 40f, true))
+        assertEquals(com.hnmlabs.hnmui.ui.DownwardPullAction.ABORT, pull(980f, 40f, false))
+        assertEquals(com.hnmlabs.hnmui.ui.DownwardPullAction.OPEN_NOTIFICATION_CENTER,
+            pull(100f, 500f, true))
+        assertEquals(com.hnmlabs.hnmui.ui.DownwardPullAction.OPEN_CONTROL_CENTER,
+            pull(980f, 500f, true))
     }
 
     @Test

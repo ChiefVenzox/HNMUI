@@ -5,6 +5,13 @@ All notable changes to **HNMUI** are documented in this file.
 
 ---
 
+## [0.3.12] — 2026-12-05 (Consistent system shade / Tutarlı sistem paneli)
+
+- **TR:** Ana ekranda ve uygulama içlerinde üstten kaydırma varsayılan olarak aynı Android/One UI bildirim panelini açar. HNM durum çubuğu ve üst kenar hareketleri yalnızca ana ekran için isteğe bağlı moda alındı. HNM panellerine ana ekranda orta-sol/orta-sağ aşağı çekme hareketleriyle erişilebilir. Eski `useIosStatusBar` tercihi sistem paneli moduna taşınır.
+- **EN:** Top-edge swipes now open the same Android/OEM shade on Home and inside apps by default. The HNM status bar and top-edge gestures are optional and Home-only. HNM panels remain accessible with middle-left and middle-right downward Home gestures. Existing `useIosStatusBar` preferences migrate to system-shade mode.
+
+---
+
 ## [0.3.11] — 2026-12-05 (Notification panel visual cleanup / Bildirim paneli sadeleştirmesi)
 
 - **TR:** Bildirim panelindeki ağır, iç içe cam kutular azaltıldı. Bildirimler daha ince ve düz satırlarda; hatırlatıcılar ile hızlı geçiş bölümleri dış kart olmadan, ayırıcılarla sunuluyor. Üst bağlantılar ve durum bilgileri sadeleştirildi; açık/koyu tema metin renkleri düzeltildi.

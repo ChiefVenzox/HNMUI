@@ -4,7 +4,7 @@
 
 **iOS Sadeliği, Android Özgürlüğüyle Buluştu — Buzlu Cam Dokulu 120 FPS Ana Ekran**
 
-[![Son Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.3.11-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
+[![Son Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.3.12-0A84FF?style=for-the-badge)](releases/HNMUI-latest.apk)
 [![CI & Güvenlik](https://img.shields.io/github/actions/workflow/status/ChiefVenzox/HNMUI/android-ci.yml?branch=main&style=for-the-badge&label=CI%20%26%20G%C3%BCvenlik)](https://github.com/ChiefVenzox/HNMUI/actions)
 [![Gizlilik](https://img.shields.io/badge/Gizlilik-S%C4%B1f%C4%B1r%20%C4%B0nternet-10B981?style=for-the-badge)](SECURITY.md#türkçe)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-F59E0B?style=for-the-badge)](LICENSE)
@@ -16,12 +16,12 @@
 ---
 
 > [!TIP]
-> ### 📦 Son Güncel APK (`v0.3.11`)
-> - **⬇️ HNMUI 0.3.11:** [**HNMUI-latest.apk İndir**](releases/HNMUI-latest.apk) — bildirim panelindeki kutuları azaltır; bildirimleri sade satırlarda gösterir.
-> - **📌 Sürüm sabit bağlantı:** [**HNMUI-v0.3.11.apk İndir**](releases/HNMUI-v0.3.11.apk)
-> - **📁 Önceki sürüm (`v0.3.10`):** [**HNMUI-v0.3.10.apk**](releases/HNMUI-v0.3.10.apk)
+> ### 📦 Son Güncel APK (`v0.3.12`)
+> - **⬇️ HNMUI 0.3.12:** [**HNMUI-latest.apk İndir**](releases/HNMUI-latest.apk) — üstten kaydırmada ana ekran ve uygulamalarda aynı sistem bildirim panelini açar.
+> - **📌 Sürüm sabit bağlantı:** [**HNMUI-v0.3.12.apk İndir**](releases/HNMUI-v0.3.12.apk)
+> - **📁 Önceki sürüm (`v0.3.11`):** [**HNMUI-v0.3.11.apk**](releases/HNMUI-v0.3.11.apk)
 >
-> Yayın anahtarı yapılandırılmadığı için 0.3.11 APK’sı 0.3.10–0.3.7 ile aynı geliştirme anahtarıyla imzalıdır; bu sürümlerin üzerine kurulabilir. İmzası 0.3.6’dan farklıdır; 0.3.6 üzerine doğrudan kurulamaz. Eski sürümü kaldırmak uygulama verilerini silebilir.
+> Yayın anahtarı yapılandırılmadığı için 0.3.12 APK’sı 0.3.11–0.3.7 ile aynı geliştirme anahtarıyla imzalıdır; bu sürümlerin üzerine kurulabilir. İmzası 0.3.6’dan farklıdır; 0.3.6 üzerine doğrudan kurulamaz. Eski sürümü kaldırmak uygulama verilerini silebilir.
 
 ---
 
@@ -36,16 +36,16 @@
 - **Tablet & Yatay Ekran Uyarlaması:** Cihaz çevrildiğinde otomatik yatay moda geçiş, 6x4 ferah ızgara, iPadOS tarzı yüzen ortalanmış cam Dock barı, 2 sütunlu Bugün Panosu dashboard'u ve Uygulama Arşivi'nde 3-4 sütunlu kategori dizilimi.
 - **Sistem Uyumlu Açık & Koyu Cam Motoru (`Otomatik` / `Açık` / `Koyu`):** Android sisteminin Koyu/Açık modunu yeniden başlatma gerektirmeden canlı takip eder; **Sedefli Açık Cam** ile **Gece Koyu Cam** arasında akıcı geçiş sunar ve Denetim Merkezi / HNM Ayarlar içinden tek dokunuşla değiştirilebilir.
 - **Gerçek 60Hz–120Hz Akıcılık & Minimalist Animasyon Fiziği:** `HighRefreshRateHelper` ile ekran yenileme hızını kalibre eder; 60Hz panellerde kritik sönümlü (`dampingRatio = 1.0f`) kuyruksuz yay fiziği ve 90Hz/120Hz/144Hz panellerde tam yenileme kilidi sunar.
-- **Merkez Kamera Deliği Korumalı iOS Durum Çubuğu + Denetim & Bildirim Merkezi:** Ana ekranda sistem üst çubuğunu gizleyerek punch-hole uyumlu iOS durum çubuğunu sunar; sağ üstten çekince **Denetim Merkezi**, sol üstten çekince **HNM Bildirim & Özet Merkezi** iner.
+- **Tutarlı Sistem Bildirim Paneli + İsteğe Bağlı HNM Panelleri:** Üstten kaydırma varsayılan olarak ana ekranda ve uygulamalarda aynı Android/One UI panelini açar. Ana ekranın orta-sağından aşağı çekince HNM Denetim Merkezi, orta-solundan çekince HNM Bildirim Merkezi açılır. HNM durum çubuğu ayarlardan isteğe bağlı açılabilir; bu mod yalnızca ana ekranı etkiler.
 - **Sürükle-Bırak (Izgara + Klasör + Dock'a Sürükle / Dock'tan Çıkar):** Uygulamaları sayfalar arasında sürükleyebilir, klasöre bırakabilir, **Dock'a sürükleyip ekleyebilir** ve **Dock'tan sürükleyip ana ekrana çıkarabilirsiniz**.
 - **Dahili "HNM Ayarlar" & `7×7` Özelleştirme Stüdyosu:** Pil sağlığı/sıcaklığı, parlaklık, görünüm modu, ses, depolama, RAM ve `4×4`–`7×7` ızgara/klasör ile Dock boyutu (`%75–%125`) ayarlarını sunar.
 
 ## 📦 İndirme ve Kurulum
 
-Son güncel sürüm 0.3.11’i doğrudan indirebilirsiniz:
+Son güncel sürüm 0.3.12'yi doğrudan indirebilirsiniz:
 - **[Son Güncel APK: `HNMUI-latest.apk`](releases/HNMUI-latest.apk)**
-- **[Sürüm Sabit APK (`v0.3.11`): `HNMUI-v0.3.11.apk`](releases/HNMUI-v0.3.11.apk)**
-- **[Önceki sürüm (`v0.3.10`): `HNMUI-v0.3.10.apk`](releases/HNMUI-v0.3.10.apk)**
+- **[Sürüm Sabit APK (`v0.3.12`): `HNMUI-v0.3.12.apk`](releases/HNMUI-v0.3.12.apk)**
+- **[Önceki sürüm (`v0.3.11`): `HNMUI-v0.3.11.apk`](releases/HNMUI-v0.3.11.apk)**
 - Kurulumdan sonra ana ekranın üstündeki **"Ayarla"** çubuğuna dokunarak varsayılan ana ekran uygulaması olarak **HNMUI**'yi seçebilirsiniz.
 
 ## 🏗️ Proje Yapısı ve Dağıtım Profilleri

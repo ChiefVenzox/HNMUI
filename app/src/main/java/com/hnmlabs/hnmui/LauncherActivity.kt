@@ -58,7 +58,7 @@ class LauncherActivity : ComponentActivity() {
 
     private val rehideTransientStatusBarRunnable = Runnable {
         if (!isFinishing && !isDestroyed && window.decorView.hasWindowFocus() &&
-            viewModel.uiState.value.customization.useIosStatusBar
+            viewModel.uiState.value.customization.useCustomStatusBar
         ) {
             applySystemStatusBarPolicy(hideForIosBar = true, force = true)
         }
@@ -136,7 +136,7 @@ class LauncherActivity : ComponentActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, insets ->
             view.removeCallbacks(rehideTransientStatusBarRunnable)
-            if (viewModel.uiState.value.customization.useIosStatusBar &&
+            if (viewModel.uiState.value.customization.useCustomStatusBar &&
                 insets.isVisible(WindowInsetsCompat.Type.statusBars())
             ) {
                 // Geçici sistem çubuğu ikinci kaydırmaya açık kalmasın.
@@ -145,7 +145,7 @@ class LauncherActivity : ComponentActivity() {
             ViewCompat.onApplyWindowInsets(view, insets)
         }
 
-        applySystemStatusBarPolicy(hideForIosBar = viewModel.uiState.value.customization.useIosStatusBar)
+        applySystemStatusBarPolicy(hideForIosBar = viewModel.uiState.value.customization.useCustomStatusBar)
         syncDeviceAndPermissionStateAsync { isDefault ->
             // İlk açılışta HNMUI henüz varsayılan Ana Ekran değilse sistem seçim penceresini otomatik sun
             if (savedInstanceState == null && !app.hasAutoPromptedDefaultRole && !isDefault) {
@@ -155,7 +155,7 @@ class LauncherActivity : ComponentActivity() {
         }
 
         setContent {
-            val useIosStatusBar by viewModel.useIosStatusBarFlow.collectAsStateWithLifecycle()
+            val useCustomStatusBar by viewModel.useCustomStatusBarFlow.collectAsStateWithLifecycle()
             val themeMode by viewModel.themeModeFlow.collectAsStateWithLifecycle()
             val accentTheme by viewModel.accentThemeFlow.collectAsStateWithLifecycle()
             val minimal60Hz by viewModel.isMinimal60HzFlow.collectAsStateWithLifecycle()
@@ -177,15 +177,15 @@ class LauncherActivity : ComponentActivity() {
                 com.hnmlabs.hnmui.core.system.AudioDiagnosticsEngine.applyAudioPreset(audioPreset)
             }
 
-            LaunchedEffect(useIosStatusBar, effectiveDark) {
+            LaunchedEffect(useCustomStatusBar, effectiveDark) {
                 applySystemStatusBarPolicy(
-                    hideForIosBar = useIosStatusBar,
+                    hideForIosBar = useCustomStatusBar,
                     isDarkTheme = effectiveDark
                 )
             }
 
-            LaunchedEffect(useIosStatusBar, pullDownPanelOpen) {
-                if (useIosStatusBar && pullDownPanelOpen && window.decorView.hasWindowFocus()) {
+            LaunchedEffect(useCustomStatusBar, pullDownPanelOpen) {
+                if (useCustomStatusBar && pullDownPanelOpen && window.decorView.hasWindowFocus()) {
                     applySystemStatusBarPolicy(hideForIosBar = true, force = true)
                 }
             }
@@ -229,7 +229,7 @@ class LauncherActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         applySystemStatusBarPolicy(
-            hideForIosBar = viewModel.uiState.value.customization.useIosStatusBar,
+            hideForIosBar = viewModel.uiState.value.customization.useCustomStatusBar,
             force = true
         )
         syncDeviceAndPermissionStateAsync()
@@ -238,7 +238,7 @@ class LauncherActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && !isFinishing && viewModel.uiState.value.customization.useIosStatusBar) {
+        if (hasFocus && !isFinishing && viewModel.uiState.value.customization.useCustomStatusBar) {
             applySystemStatusBarPolicy(hideForIosBar = true, force = true)
         }
     }
@@ -261,8 +261,11 @@ class LauncherActivity : ComponentActivity() {
         val applyNow = {
             runCatching {
                 val controller = WindowCompat.getInsetsController(window, window.decorView)
-                controller.systemBarsBehavior =
+                controller.systemBarsBehavior = if (hideForIosBar) {
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                } else {
+                    WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+                }
                 if (wantLightBars != null) {
                     controller.isAppearanceLightNavigationBars = wantLightBars
                     if (!hideForIosBar) {

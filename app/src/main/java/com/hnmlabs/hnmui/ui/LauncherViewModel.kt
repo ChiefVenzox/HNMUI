@@ -440,13 +440,13 @@ class LauncherViewModel(
             )
         )
 
-    val useIosStatusBarFlow: StateFlow<Boolean> = uiState
-        .map { it.customization.useIosStatusBar }
+    val useCustomStatusBarFlow: StateFlow<Boolean> = uiState
+        .map { it.customization.useCustomStatusBar }
         .distinctUntilChanged()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
-            initialValue = defaultCustomization.useIosStatusBar
+            initialValue = defaultCustomization.useCustomStatusBar
         )
 
     val themeModeFlow: StateFlow<com.hnmlabs.hnmui.model.HnmThemeMode> = uiState

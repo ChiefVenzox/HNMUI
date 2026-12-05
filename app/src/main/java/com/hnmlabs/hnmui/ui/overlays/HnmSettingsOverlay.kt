@@ -950,6 +950,7 @@ private fun IconTintStyleSelectorCard(
 @Composable
 private fun DynamicIslandSettingsCard(
     enabled: Boolean,
+    customStatusBarEnabled: Boolean,
     onToggleEnabled: (Boolean) -> Unit
 ) {
     SettingsGroupCard(title = "AKILLI CAM KAPSÜL (DYNAMIC GLASS ISLAND)") {
@@ -959,7 +960,11 @@ private fun DynamicIslandSettingsCard(
         ) {
             SettingsToggleRow(
                 title = "Akıllı Cam Kapsülü Etkinleştir",
-                subtitle = "Şarj bağlantısı, ses seviyesi ve tema değişimlerinde üst çentik bölgesinde yay fiziğiyle genişleyen canlı interaktif ada",
+                subtitle = if (customStatusBarEnabled) {
+                    "Şarj, ses ve tema değişimlerinde ana ekrandaki üst çentik bölgesinde görünür"
+                } else {
+                    "Sistem paneli modunda gizlidir. Görmek için Genel ayarlardan HNM Durum Çubuğu'nu açın."
+                },
                 checked = enabled,
                 onCheckedChange = onToggleEnabled
             )
@@ -1356,6 +1361,7 @@ private fun CustomizationSubPage(
         item {
             DynamicIslandSettingsCard(
                 enabled = customization.dynamicIslandEnabled,
+                customStatusBarEnabled = customization.useCustomStatusBar,
                 onToggleEnabled = { enabled ->
                     onUpdateCustomization { it.copy(dynamicIslandEnabled = enabled) }
                 }
@@ -1640,11 +1646,11 @@ private fun CustomizationSubPage(
                     SettingsDivider()
 
                     SettingsToggleRow(
-                        title = "iOS Durum Çubuğu (One UI Üst Çubuğu Gizle)",
-                        subtitle = "Sağ üstten Denetim Merkezi, sol üstten HNM Bildirim Merkezi iner",
-                        checked = customization.useIosStatusBar,
+                        title = "HNM Durum Çubuğu (yalnızca ana ekran)",
+                        subtitle = "Kapalı: Üstten her yerde sistem paneli açılır. Açık: HNM paneli yalnızca ana ekranda çalışır; uygulamalarda sistem paneli açılır.",
+                        checked = customization.useCustomStatusBar,
                         onCheckedChange = { enabled ->
-                            onUpdateCustomization { it.copy(useIosStatusBar = enabled) }
+                            onUpdateCustomization { it.copy(useCustomStatusBar = enabled) }
                         }
                     )
 

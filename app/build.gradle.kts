@@ -22,8 +22,8 @@ android {
         applicationId = "com.hnmlabs.hnmui"
         minSdk = 28
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.3.11"
+        versionCode = 19
+        versionName = "0.3.12"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
